@@ -73,6 +73,21 @@ _BRIDGE_JS = """
 """
 
 
+_CSS = f"""
+.dashboard-nobar {{ min-height: 0; padding: 0; margin: 0; border: none; background: none; box-shadow: none; }}
+window.dashboard-window, window.dashboard-window > .titlebar {{ background-color: {_BACKGROUND}; }}
+"""
+
+
+def _install_css() -> None:
+    display = Gdk.Display.get_default()
+    if display is None:
+        return
+    provider = Gtk.CssProvider()
+    provider.load_from_string(_CSS)
+    Gtk.StyleContext.add_provider_for_display(display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+
 def _flatpak_app_path() -> str | None:
     info = Path("/.flatpak-info")
     if not info.is_file():
@@ -211,8 +226,13 @@ class DashboardWindow(Gtk.ApplicationWindow):
         self.set_icon_name(APP_ID)
         self.set_default_size(1080, 720)
         self.set_size_request(720, 520)
-        # Empty titlebar: keeps client-side shadows and native resize borders, the HTML draws its own bar.
-        self.set_titlebar(Gtk.Box())
+        # Hidden titlebar: keeps client-side shadows and native resize borders, the HTML draws its own bar.
+        # Themes such as Breeze give .titlebar a min-height and background, hence the CSS reset too.
+        bar = Gtk.Box(visible=False)
+        bar.add_css_class("dashboard-nobar")
+        self.set_titlebar(bar)
+        self.add_css_class("dashboard-window")
+        _install_css()
         self._press: tuple[Gdk.Device, int, float, float, int] | None = None
 
         capture = Gtk.EventControllerLegacy()
