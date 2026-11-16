@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.mraurevox.Dashboard</id>
+  <name>Dashboard</name>
+  <developer id="io.github.mraurevox">
+    <name>Mr-Aurevo-X</name>
+  </developer>
+  <summary>Tableau de bord système local</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-PolyForm-Noncommercial-1.0.0</project_license>
+  <description>
+    <p>
+      CPU, GPU, mémoire, ventilateurs, stockage, batterie, réseau et connexions.
+      Sans télémétrie. Même interface Void Glow que le Dashboard Windows, rendue par WebKitGTK.
+    </p>
+    <p>
+      La collecte des mesures tourne côté hôte (flatpak-spawn) pour voir tous les processus et
+      connexions, avec python3 (3.10 ou plus) de la distribution. La distribution n'a besoin que de
+      Flatpak, que le bureau soit GNOME, KDE ou un compositeur Wayland.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.mraurevox.Dashboard.desktop</launchable>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.7.0" date="2026-11-16"/>
+  </releases>
+</component>

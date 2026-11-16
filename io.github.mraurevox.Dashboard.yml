@@ -1,0 +1,43 @@
+app-id: io.github.mraurevox.Dashboard
+runtime: org.gnome.Platform
+runtime-version: "49"
+sdk: org.gnome.Sdk
+command: dashboard
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=dri
+  # The sensor agent runs on the host (flatpak-spawn --host): the sandbox PID namespace hides other processes.
+  - --talk-name=org.freedesktop.Flatpak
+  # Used only by the in-sandbox fallback agent (no host python3).
+  - --system-talk-name=org.freedesktop.UDisks2
+modules:
+  - name: dashboard
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 data/dashboard.sh /app/bin/dashboard
+      - mkdir -p /app/lib /app/share/dashboard/data
+      - cp -a src/dashboard /app/lib/dashboard
+      - find /app/lib/dashboard -name __pycache__ -prune -exec rm -rf {} +
+      - cp -a ui /app/share/dashboard/ui
+      - cp -a data/geo /app/share/dashboard/data/geo
+      - install -Dm644 VERSION /app/share/dashboard/VERSION
+      - install -Dm644 data/icon.svg /app/share/icons/hicolor/scalable/apps/io.github.mraurevox.Dashboard.svg
+      - install -Dm644 data/icon-symbolic.svg /app/share/icons/hicolor/symbolic/apps/io.github.mraurevox.Dashboard-symbolic.svg
+      - install -Dm644 data/io.github.mraurevox.Dashboard.desktop /app/share/applications/io.github.mraurevox.Dashboard.desktop
+      - install -Dm644 data/io.github.mraurevox.Dashboard.metainfo.xml /app/share/metainfo/io.github.mraurevox.Dashboard.metainfo.xml
+    sources:
+      - type: dir
+        path: .
+        skip:
+          - build-dir
+          - .flatpak-builder
+          - .git
+          - .repo
+          - .mypy_cache
+          - .ruff_cache
+          - .pytest_cache
+          - Dashboard.flatpak
+          - tests

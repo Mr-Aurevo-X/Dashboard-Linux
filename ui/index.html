@@ -1,0 +1,450 @@
+<!-- Copyright (c) 2026 Mr-Aurevo-X. All rights reserved. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 Author: Mr-Aurevo-X -->
+<!DOCTYPE html>
+<html lang="fr" data-preset="void-glow">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="author" content="Mr-Aurevo-X" />
+  <title>Dashboard — Mr-Aurevo-X</title>
+  <link rel="stylesheet" href="fonts/fonts.css" />
+  <link rel="stylesheet" href="tokens.css" />
+  <link rel="stylesheet" href="shell.css" />
+  <link rel="stylesheet" href="void-glow-app.css" />
+  <link rel="stylesheet" href="hub-chrome.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="theme-void-glow">
+  <header class="pcd-nav" id="hubTitlebar">
+    <div class="brand pywebview-drag-region" title="Mr-Aurevo-X">
+      <span class="mark" aria-hidden="true">MX</span>
+      <strong class="brand-title"><span class="brand-atelier">Mr-Aurevo-X</span></strong>
+      <span class="hub-tool-name">Dashboard</span>
+    </div>
+    <div class="nav-spacer pywebview-drag-region" aria-hidden="true"></div>
+    <div class="nav-right">
+      <div class="win-controls" role="group" aria-label="Fenêtre">
+        <button type="button" class="win-btn" id="winMin" title="Réduire">min</button>
+        <button type="button" class="win-btn" id="winMax" title="Agrandir">max</button>
+        <button type="button" class="win-btn win-close" id="winClose" title="Fermer">close</button>
+      </div>
+    </div>
+  </header>
+  <div class="bg" aria-hidden="true"></div>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <svg class="brand-mark" width="40" height="40" viewBox="0 0 64 64" role="img" aria-label="Dashboard">
+          <rect width="64" height="64" rx="14" fill="#0b0b0d"/>
+          <path d="M14 42 A18 18 0 1 1 50 42" fill="none" stroke="#2a2a30" stroke-width="5" stroke-linecap="round"/>
+          <path d="M14 42 A18 18 0 0 1 40 26" fill="none" stroke="#e03545" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="32" cy="42" r="3.5" fill="#eef2f8"/>
+          <path d="M32 42 L41 31" stroke="#eef2f8" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <div class="brand-text">
+          <h1>Dashboard</h1>
+          <p>Matériel · Stockage · Réseau</p>
+        </div>
+      </div>
+      <div class="badge-row">
+        <span class="badge">LOCAL</span>
+        <span class="badge live" id="liveBadge">LIVE</span>
+        <button type="button" class="badge privacy-toggle" id="privacyToggle" aria-pressed="false" title="Masquer IP, MAC et noms d'hôtes (Ctrl+Shift+H)">
+          <span class="eye" aria-hidden="true"></span>PRIVÉ
+        </button>
+      </div>
+
+      <section class="summary perf-side" aria-label="Résumé processeur" data-tab-panel="cpu" hidden>
+        <span class="kicker">Processeur</span>
+        <div class="perf-side-big" style="--c: var(--cpu-c)"><b id="cpuSideUsage">—</b><span>utilisation</span></div>
+        <dl class="summary-stats">
+          <div><dt>Fréquence</dt><dd id="cpuSideFreq">—</dd></div>
+          <div><dt>Température</dt><dd id="cpuSideTemp">—</dd></div>
+          <div><dt>Pic 60 s</dt><dd id="cpuSidePeak">—</dd></div>
+          <div><dt>Moyenne 60 s</dt><dd id="cpuSideAvg">—</dd></div>
+          <div><dt>Processus</dt><dd id="cpuSideProcs">—</dd></div>
+          <div><dt>Allumé depuis</dt><dd id="cpuSideUptime">—</dd></div>
+        </dl>
+      </section>
+      <section class="summary perf-side" aria-label="Résumé mémoire" data-tab-panel="memory" hidden>
+        <span class="kicker">Mémoire</span>
+        <div class="perf-side-big" style="--c: var(--mem-c)"><b id="memSideUsed">—</b><span id="memSideOf">utilisés</span></div>
+        <dl class="summary-stats">
+          <div><dt>Disponible</dt><dd id="memSideAvail">—</dd></div>
+          <div><dt>Charge</dt><dd id="memSideLoad">—</dd></div>
+          <div><dt>Validée</dt><dd id="memSideCommit">—</dd></div>
+          <div><dt>En cache</dt><dd id="memSideCache">—</dd></div>
+          <div><dt>Température</dt><dd id="memSideTemp">—</dd></div>
+        </dl>
+      </section>
+      <section class="summary perf-side" aria-label="Résumé carte graphique" data-tab-panel="gpu" hidden>
+        <span class="kicker">Carte graphique</span>
+        <div class="perf-side-big" style="--c: var(--gpu-c)"><b id="gpuSideUsage">—</b><span>utilisation</span></div>
+        <dl class="summary-stats">
+          <div><dt>Température</dt><dd id="gpuSideTemp">—</dd></div>
+          <div><dt>Point chaud</dt><dd id="gpuSideHot">—</dd></div>
+          <div><dt>VRAM</dt><dd id="gpuSideVram">—</dd></div>
+          <div><dt>Fréquence</dt><dd id="gpuSideClock">—</dd></div>
+          <div><dt>Ventilateur</dt><dd id="gpuSideFan">—</dd></div>
+          <div><dt>État</dt><dd id="gpuSidePstate">—</dd></div>
+        </dl>
+      </section>
+      <section class="summary perf-side" aria-label="Résumé refroidissement" data-tab-panel="fans" hidden>
+        <span class="kicker">Refroidissement</span>
+        <div class="perf-side-big" style="--c: var(--fan-c)"><b id="fanSideActive">—</b><span id="fanSideOf">ventilateurs actifs</span></div>
+        <dl class="summary-stats">
+          <div><dt>Plus rapide</dt><dd id="fanSideTop">—</dd></div>
+          <div><dt>CPU</dt><dd id="fanSideCpu">—</dd></div>
+          <div><dt>GPU</dt><dd id="fanSideGpu">—</dd></div>
+          <div><dt>Carte mère</dt><dd id="fanSideBoard">—</dd></div>
+        </dl>
+      </section>
+      <label class="check" data-tab-panel="fans" hidden>
+        <input type="checkbox" id="fanShowEmpty" />
+        <span>Afficher les prises sans ventilateur</span>
+      </label>
+      <section class="summary perf-side" aria-label="Résumé batterie" data-tab-panel="battery" hidden>
+        <span class="kicker">Batterie</span>
+        <div class="perf-side-big" style="--c: var(--bat-c)"><b id="batSideCharge">—</b><span id="batSideState">charge</span></div>
+        <dl class="summary-stats">
+          <div><dt>Puissance</dt><dd id="batSidePower">—</dd></div>
+          <div><dt>Autonomie</dt><dd id="batSideTime">—</dd></div>
+        </dl>
+      </section>
+
+      <section class="summary" aria-label="Total stockage" data-tab-panel="storage">
+        <span class="kicker">Total</span>
+        <div class="gauge gauge-lg" id="totalGauge"></div>
+        <dl class="summary-stats">
+          <div><dt>Utilisé</dt><dd id="totUsed">—</dd></div>
+          <div><dt>Libre</dt><dd id="totFree">—</dd></div>
+          <div><dt>Capacité</dt><dd id="totSize">—</dd></div>
+          <div><dt>Volumes</dt><dd id="totCount">—</dd></div>
+        </dl>
+        <div class="io" id="totIo">
+          <span class="io-r"><i aria-hidden="true"></i>Lecture <b>0 o/s</b></span>
+          <span class="io-w"><i aria-hidden="true"></i>Écriture <b>0 o/s</b></span>
+        </div>
+      </section>
+      <label class="field" data-tab-panel="storage">
+        <span class="kicker">Rafraîchissement</span>
+        <select id="refreshSel">
+          <option value="2000">2 s</option>
+          <option value="5000" selected>5 s</option>
+          <option value="15000">15 s</option>
+          <option value="60000">60 s</option>
+        </select>
+      </label>
+
+      <section class="summary net-summary" id="netSummary" aria-label="Total réseau" data-tab-panel="network" hidden>
+        <span class="kicker">Débit total</span>
+        <div class="net-total rx"><i aria-hidden="true"></i><span>Réception</span><b id="netRx">—</b></div>
+        <div class="net-total tx"><i aria-hidden="true"></i><span>Envoi</span><b id="netTx">—</b></div>
+        <dl class="summary-stats">
+          <div><dt>Reçu (session)</dt><dd id="netSessRx">—</dd></div>
+          <div><dt>Envoyé (session)</dt><dd id="netSessTx">—</dd></div>
+          <div><dt>Connectés</dt><dd id="netCount">—</dd></div>
+        </dl>
+      </section>
+      <label class="field" data-tab-panel="network" hidden>
+        <span class="kicker">Unité</span>
+        <select id="netUnit">
+          <option value="bytes" selected>Octets (Mo/s)</option>
+          <option value="bits">Bits (Mb/s)</option>
+        </select>
+      </label>
+      <section class="summary cx-alerts" data-tab-panel="connections" hidden aria-label="Alertes">
+        <span class="kicker">Alertes récentes</span>
+        <ul id="cxAlerts"></ul>
+      </section>
+      <section class="cx-settings" data-tab-panel="connections" hidden aria-label="Réglages connexions">
+        <label class="field">
+          <span class="kicker">Seuil d'alerte par programme</span>
+          <span class="input-unit"><input type="number" id="cxThreshold" min="0" max="10000" step="1" value="10" /><em>Mo/s</em></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="cxRdns" checked />
+          <span>Noms d'hôtes (DNS inverse)</span>
+        </label>
+        <div class="field">
+          <span class="kicker">Liste noire <b id="cxBlCount">0</b> IP</span>
+          <div class="btn-pair">
+            <button type="button" class="btn small" id="cxBlImport">Importer .txt</button>
+            <button type="button" class="btn small ghost" id="cxBlClear">Vider</button>
+          </div>
+        </div>
+        <button type="button" class="btn small k9-btn" id="cxOpenK9" hidden>Ouvrir K-9 (analyse complète)</button>
+      </section>
+      <label class="check" data-tab-panel="network" hidden>
+        <input type="checkbox" id="netVirtual" />
+        <span>Adaptateurs virtuels (VPN, Docker, libvirt…)</span>
+      </label>
+
+      <p class="copyright">Copyright © 2026 Mr-Aurevo-X<br /><span id="version">v—</span> · 100% local</p>
+    </aside>
+
+    <main class="main">
+      <div class="mode-tabs" role="tablist" aria-label="Sections">
+        <button type="button" class="mode-tab" role="tab" data-tab="cpu" aria-selected="false">CPU</button>
+        <button type="button" class="mode-tab" role="tab" data-tab="gpu" aria-selected="false">GPU</button>
+        <button type="button" class="mode-tab" role="tab" data-tab="memory" aria-selected="false">RAM</button>
+        <button type="button" class="mode-tab" role="tab" data-tab="fans" aria-selected="false">Ventilateurs</button>
+        <button type="button" class="mode-tab active" role="tab" data-tab="storage" aria-selected="true">Stockage</button>
+        <button type="button" class="mode-tab" role="tab" data-tab="battery" aria-selected="false" hidden>Batterie</button>
+        <button type="button" class="mode-tab" role="tab" data-tab="network" aria-selected="false">Réseau</button>
+        <button type="button" class="mode-tab" role="tab" data-tab="connections" aria-selected="false">Connexions</button>
+      </div>
+
+      <section data-tab-panel="cpu" hidden>
+        <header class="page-header">
+          <h2 id="cpuName">Processeur</h2>
+          <p id="cpuMeta">Lecture des compteurs…</p>
+        </header>
+        <div class="perf-hero">
+          <div class="perf-card perf-gauges" id="cpuGauges">
+            <figure><div class="gauge gauge-lg" id="cpuGauge"></div><figcaption>Utilisation</figcaption></figure>
+            <figure><div class="gauge gauge-lg" id="cpuFreqGauge"></div><figcaption>Fréquence</figcaption></figure>
+            <figure id="cpuTempFig" hidden><div class="gauge gauge-lg" id="cpuTempGauge"></div><figcaption>Température</figcaption></figure>
+          </div>
+          <div class="perf-card perf-chart">
+            <div class="perf-chart-head">
+              <h3>Historique 60 s</h3>
+              <span class="legend"><i style="--c: var(--cpu-c)"></i>Total <i style="--c: var(--cpu-k)"></i>Noyau <i style="--c: var(--temp-c)"></i>°C</span>
+            </div>
+            <canvas id="cpuChart" aria-label="Utilisation CPU sur 60 secondes"></canvas>
+          </div>
+        </div>
+        <div class="cx-kpis perf-kpis" id="cpuKpis"></div>
+        <section class="cx-panel perf-block">
+          <h3>Cœurs <small id="cpuCoresMeta"></small></h3>
+          <div class="core-grid" id="cpuCores"></div>
+        </section>
+        <div class="cx-tops">
+          <section class="cx-panel"><h3>Spécifications</h3><dl class="spec-list" id="cpuSpecs"></dl></section>
+          <section class="cx-panel">
+            <h3>Caches &amp; instructions</h3>
+            <dl class="spec-list" id="cpuCaches"></dl>
+            <div class="feat-chips" id="cpuFeatures"></div>
+          </section>
+          <section class="cx-panel"><h3>Plateforme</h3><dl class="spec-list" id="cpuBoard"></dl></section>
+        </div>
+        <section class="cx-panel perf-block">
+          <h3>Processus les plus actifs</h3>
+          <div class="cx-scroll proc-scroll">
+            <table class="cx-table proc-table">
+              <thead><tr><th>Programme</th><th class="num">PID</th><th>CPU</th><th class="num">Mémoire</th><th class="num">Threads</th><th class="num">Descripteurs</th><th><span class="sr-only">Action</span></th></tr></thead>
+              <tbody id="cpuProcs"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section data-tab-panel="memory" hidden>
+        <header class="page-header">
+          <h2 id="memTitle">Mémoire</h2>
+          <p id="memMeta">Lecture des compteurs…</p>
+        </header>
+        <div class="cx-banner" id="memHint" hidden role="status"></div>
+        <div class="perf-hero">
+          <div class="perf-card perf-gauges">
+            <figure><div class="gauge gauge-lg" id="memGauge"></div><figcaption>Utilisée</figcaption></figure>
+            <figure><div class="gauge gauge-lg" id="memCommitGauge"></div><figcaption>Validée</figcaption></figure>
+          </div>
+          <div class="perf-card perf-chart">
+            <div class="perf-chart-head">
+              <h3>Historique 60 s</h3>
+              <span class="legend"><i style="--c: var(--mem-c)"></i>Utilisée <i style="--c: var(--mem-k)"></i>Validée</span>
+            </div>
+            <canvas id="memChart" aria-label="Utilisation mémoire sur 60 secondes"></canvas>
+          </div>
+        </div>
+        <section class="cx-panel perf-block">
+          <h3>Composition de la mémoire physique</h3>
+          <div class="mem-bar" id="memBar"></div>
+          <ul class="mem-legend" id="memLegend"></ul>
+        </section>
+        <div class="cx-kpis perf-kpis" id="memKpis"></div>
+        <section class="cx-panel perf-block">
+          <h3>Barrettes <small id="memSlotsMeta"></small></h3>
+          <div class="dimm-grid" id="memModules"></div>
+        </section>
+        <div class="cx-tops mem-tops">
+          <section class="cx-panel">
+            <h3>Processus — mémoire privée</h3>
+            <div class="cx-scroll proc-scroll">
+              <table class="cx-table proc-table">
+                <thead><tr><th>Programme</th><th class="num">PID</th><th>Privée</th><th class="num">Résidente</th><th class="num">% RAM</th></tr></thead>
+                <tbody id="memProcs"></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="cx-panel"><h3>Swap</h3><div id="memPagefiles"></div></section>
+        </div>
+      </section>
+
+      <section data-tab-panel="gpu" hidden>
+        <header class="page-header">
+          <h2 id="gpuName">Carte graphique</h2>
+          <p id="gpuMeta">Lecture des capteurs…</p>
+        </header>
+        <div class="cx-banner" id="gpuHint" hidden role="status"></div>
+        <div class="perf-hero is-stacked">
+          <div class="perf-card perf-gauges" id="gpuGauges">
+            <figure><div class="gauge gauge-lg" id="gpuGauge"></div><figcaption>Utilisation</figcaption></figure>
+            <figure><div class="gauge gauge-lg" id="gpuTempGauge"></div><figcaption>Température</figcaption></figure>
+            <figure><div class="gauge gauge-lg" id="gpuVramGauge"></div><figcaption>VRAM</figcaption></figure>
+            <figure><div class="gauge gauge-lg" id="gpuClockGauge"></div><figcaption id="gpuFourthCap">Fréquence</figcaption></figure>
+          </div>
+          <div class="perf-card perf-chart">
+            <div class="perf-chart-head">
+              <h3>Historique 60 s</h3>
+              <span class="legend"><i style="--c: var(--gpu-c)"></i>GPU <i style="--c: var(--gpu-k)"></i>VRAM <i style="--c: var(--temp-c)"></i>°C</span>
+            </div>
+            <canvas id="gpuChart" aria-label="Utilisation GPU sur 60 secondes"></canvas>
+          </div>
+        </div>
+        <div class="cx-kpis perf-kpis" id="gpuKpis"></div>
+        <div class="cx-tops">
+          <section class="cx-panel"><h3>Moteurs</h3><div id="gpuEngines"></div></section>
+          <section class="cx-panel">
+            <h3>Limiteurs de fréquence</h3>
+            <div class="feat-chips limiters" id="gpuThrottle"></div>
+            <p class="muted small-note" id="gpuThrottleNote"></p>
+          </section>
+          <section class="cx-panel"><h3>Spécifications</h3><dl class="spec-list" id="gpuSpecs"></dl></section>
+        </div>
+        <section class="cx-panel perf-block">
+          <h3>Processus utilisant le GPU</h3>
+          <div class="cx-scroll proc-scroll">
+            <table class="cx-table proc-table">
+              <thead><tr><th>Programme</th><th class="num">PID</th><th>GPU</th><th class="num">VRAM dédiée</th></tr></thead>
+              <tbody id="gpuProcs"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section data-tab-panel="fans" hidden>
+        <header class="page-header">
+          <h2>Ventilateurs</h2>
+          <p id="fanMeta">Lecture des capteurs…</p>
+        </header>
+        <div class="cx-banner" id="fanHint" hidden role="status"></div>
+        <div class="fan-grid" id="fanGrid" aria-live="polite"></div>
+        <section class="cx-panel perf-block">
+          <div class="perf-chart-head">
+            <h3>Vitesse — 60 s</h3>
+            <span class="legend" id="fanLegend"></span>
+          </div>
+          <canvas id="fanChart" class="fan-chart" aria-label="Vitesse des ventilateurs sur 60 secondes"></canvas>
+          <div class="perf-chart-head fan-temp-head">
+            <h3>Températures — 60 s</h3>
+            <span class="legend" id="fanTempLegend"></span>
+          </div>
+          <canvas id="fanTempChart" class="fan-chart" aria-label="Températures sur 60 secondes"></canvas>
+        </section>
+        <div class="cx-tops mem-tops">
+          <section class="cx-panel">
+            <h3>Températures</h3>
+            <div id="fanTemps"></div>
+            <p class="muted small-note">Sondes carte mère telles que remontées par le contrôleur. Les lignes grisées « non fiable » sont des étiquettes génériques qui ne correspondent pas à une vraie mesure sur cette carte.</p>
+          </section>
+          <section class="cx-panel"><h3>Tensions</h3><div id="fanVolts"></div></section>
+        </div>
+      </section>
+
+      <section data-tab-panel="storage">
+        <header class="page-header">
+          <h2>Stockage</h2>
+          <p id="storageMeta">Détection des volumes…</p>
+        </header>
+        <div class="drive-grid" id="driveGrid" aria-live="polite"></div>
+        <p class="empty" id="empty" hidden>Aucun volume monté.</p>
+      </section>
+
+      <section data-tab-panel="battery" hidden>
+        <header class="page-header">
+          <h2>Batterie</h2>
+          <p id="batMeta">Lecture de la batterie…</p>
+        </header>
+        <div class="perf-hero">
+          <div class="perf-card perf-gauges">
+            <figure><div class="gauge gauge-lg" id="batGauge"></div><figcaption>Charge</figcaption></figure>
+            <figure><div class="gauge gauge-lg" id="batHealthGauge"></div><figcaption>Santé</figcaption></figure>
+          </div>
+          <div class="perf-card perf-chart">
+            <div class="perf-chart-head">
+              <h3>Charge — 60 s</h3>
+              <span class="legend"><i style="--c: var(--bat-c)"></i>Charge</span>
+            </div>
+            <canvas id="batChart" aria-label="Charge de la batterie sur 60 secondes"></canvas>
+          </div>
+        </div>
+        <div class="cx-kpis perf-kpis" id="batKpis"></div>
+      </section>
+
+      <section data-tab-panel="network" hidden>
+        <header class="page-header">
+          <h2>Réseau</h2>
+          <p id="netMeta">Détection des adaptateurs…</p>
+        </header>
+        <div class="net-grid" id="netGrid" aria-live="polite"></div>
+        <p class="empty" id="netEmpty" hidden>Aucun adaptateur réseau.</p>
+      </section>
+
+      <section data-tab-panel="connections" hidden>
+        <header class="page-header">
+          <h2>Connexions</h2>
+          <p id="cxMeta">Analyse des connexions…</p>
+        </header>
+        <div class="cx-banner" id="cxBanner" hidden role="status"></div>
+        <div class="cx-kpis">
+          <div class="cx-kpi" style="--c:#3fb8ff"><span>TCP</span><b id="cxTcp">—</b></div>
+          <div class="cx-kpi" style="--c:#2fd6b5"><span>UDP</span><b id="cxUdp">—</b></div>
+          <div class="cx-kpi" style="--c:#7c6cff"><span>Programmes</span><b id="cxPrograms">—</b></div>
+          <div class="cx-kpi" style="--c:#b06bff"><span>Hôtes</span><b id="cxHosts">—</b></div>
+          <div class="cx-kpi" style="--c:#f0b446"><span>Pays</span><b id="cxCountries">—</b></div>
+          <div class="cx-kpi" id="cxFlaggedKpi" style="--c:#ff2d55"><span>IP signalées</span><b id="cxFlagged">—</b></div>
+        </div>
+        <div class="cx-tops">
+          <section class="cx-panel"><h3>Programmes</h3><ol class="top-list" id="cxTopPrograms"></ol></section>
+          <section class="cx-panel"><h3>Pays</h3><ol class="top-list" id="cxTopCountries"></ol></section>
+          <section class="cx-panel"><h3>Services</h3><ol class="top-list" id="cxTopServices"></ol></section>
+        </div>
+        <section class="cx-panel cx-table-wrap">
+          <div class="cx-toolbar">
+            <h3>Connexions actives <small id="cxCount"></small></h3>
+            <div class="seg-group" id="cxProto" role="group" aria-label="Protocole">
+              <button type="button" class="active" data-proto="all">Tous</button>
+              <button type="button" data-proto="tcp">TCP</button>
+              <button type="button" data-proto="udp">UDP</button>
+            </div>
+            <input type="search" id="cxSearch" placeholder="Filtrer : programme, IP, pays, service…" spellcheck="false" />
+          </div>
+          <div class="cx-scroll">
+            <table class="cx-table">
+              <thead>
+                <tr><th>Programme</th><th>Proto</th><th>Distant</th><th>Hôte / ASN</th><th>Pays</th><th>Service</th><th>État</th><th class="num">↓</th><th class="num">↑</th><th><span class="sr-only">Action</span></th></tr>
+              </thead>
+              <tbody id="cxRows"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+  <div class="toast-stack" id="toasts" aria-live="polite"></div>
+
+  <script src="hub-chrome.js"></script>
+  <script src="dash-core.js"></script>
+  <script src="cpu.js"></script>
+  <script src="memory.js"></script>
+  <script src="gpu.js"></script>
+  <script src="fans.js"></script>
+  <script src="battery.js"></script>
+  <script src="system.js"></script>
+  <script src="storage.js"></script>
+  <script src="network.js"></script>
+  <script src="connections.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

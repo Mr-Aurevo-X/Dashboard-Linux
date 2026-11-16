@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+build-dir/
+.flatpak-builder/
+*.flatpak
+.repo/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
