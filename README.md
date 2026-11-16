@@ -9,16 +9,18 @@ Flathub : installation locale (ou paquet `.flatpak`), pas le store.
 
 ## Installer (Linux, Flatpak)
 
-Mint, CachyOS, Fedora, Ubuntu, Debian, Arch. Flathub sert le runtime GNOME, une fois :
+Mint, CachyOS, Fedora, Ubuntu, Debian, Arch. Flathub fournit seulement le runtime GNOME.
+Le dépôt est privé : `gh` doit être connecté (`gh auth login`).
 
 ```sh
 flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak install --user https://github.com/Mr-Aurevo-X/Dashboard-Linux/releases/latest/download/Dashboard.flatpak
+gh release download -R Mr-Aurevo-X/Dashboard-Linux -p 'Dashboard.flatpak' --clobber
+flatpak install --user -y Dashboard.flatpak
 flatpak run io.github.mraurevox.Dashboard
 ```
 
-Mettre à jour : relancer la même commande `flatpak install`. L'hôte doit avoir `python3` 3.10 ou plus
-pour que le moniteur voie tous les processus (sinon il ne voit que les siens).
+L'hôte doit avoir `python3` 3.10 ou plus pour que le moniteur voie tous les processus.
+Mettre à jour : relancer `gh release download`, puis `flatpak install`.
 
 ## Construire depuis les sources
 
