@@ -7,17 +7,27 @@ de données. Onglets : CPU, GPU, RAM, ventilateurs/températures, stockage (SMAR
 Licence : PolyForm Noncommercial 1.0.0, comme le Dashboard Windows. Ce n'est pas une licence acceptée par
 Flathub : installation locale (ou paquet `.flatpak`), pas le store.
 
-## Installer (Flatpak)
+## Installer (Linux, Flatpak)
 
-Prérequis : `flatpak`, `flatpak-builder` et le dépôt Flathub.
+Mint, CachyOS, Fedora, Ubuntu, Debian, Arch. Flathub sert le runtime GNOME, une fois :
 
 ```sh
-./build-flatpak.sh          # construit et installe pour l'utilisateur
-./build-flatpak.sh bundle   # + Dashboard.flatpak à copier sur une autre machine (Mint, CachyOS…)
+flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --user https://github.com/Mr-Aurevo-X/Dashboard-Linux/releases/latest/download/Dashboard.flatpak
 flatpak run io.github.mraurevox.Dashboard
 ```
 
-Sur une autre machine : `flatpak install --user Dashboard.flatpak` (le runtime GNOME 49 vient de Flathub).
+Mettre à jour : relancer la même commande `flatpak install`. L'hôte doit avoir `python3` 3.10 ou plus
+pour que le moniteur voie tous les processus (sinon il ne voit que les siens).
+
+## Construire depuis les sources
+
+Prérequis : `flatpak`, `flatpak-builder` et Flathub.
+
+```sh
+./build-flatpak.sh          # construit et installe pour l'utilisateur
+./build-flatpak.sh bundle   # produit Dashboard.flatpak
+```
 
 ## Lancer depuis les sources
 
