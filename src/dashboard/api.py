@@ -140,7 +140,7 @@ class Api:
         except (OSError, ValueError) as exc:
             return {"ok": False, "error": str(exc)}
 
-    def clear_blacklist(self) -> dict:
+    def clear_blacklist(self, _confirm: bool = False) -> dict:
         try:
             self._monitor().blacklist.clear()
             return {"ok": True, "count": 0}

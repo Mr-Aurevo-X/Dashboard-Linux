@@ -6,7 +6,7 @@
 (function () {
   "use strict";
 
-  const { $, api, fmtBytes, fmtBits, gaugeMarkup, setSegments, setReadout, toast } = window.Dash;
+  const { $, api, fmtBytes, fmtBits, gaugeMarkup, setSegments, setReadout, toast, t, numFixed } = window.Dash;
 
   const POLL_MS = 1000;
   const HISTORY = 60;
@@ -15,7 +15,8 @@
   const ACTIVE_BPS = 16 * 1024;
   const PREF_UNIT = "dashboard.netUnit";
   const PREF_VIRTUAL = "dashboard.netVirtual";
-  const TYPE_LABEL = { ethernet: "Ethernet", wifi: "Wi-Fi", mobile: "Mobile", other: "Virtuel" };
+  const TYPE_KEY = { ethernet: "netEthernet", wifi: "netWifi", mobile: "netMobile", other: "netVirtualType" };
+  const typeLabel = (kind) => t(TYPE_KEY[kind] || "kindNetwork");
   const ICONS = {
     ethernet:
       '<svg viewBox="0 0 24 24"><path d="M5 9h14v8h-3v2H8v-2H5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12v2M12 12v2M15 12v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
@@ -48,7 +49,7 @@
 
   function fmtLink(bps) {
     if (!bps) return "";
-    return bps >= 1e9 ? `${(bps / 1e9).toString().replace(".", ",")} Gb/s` : `${Math.round(bps / 1e6)} Mb/s`;
+    return bps >= 1e9 ? `${numFixed(bps / 1e9, 1)} Gb/s` : `${Math.round(bps / 1e6)} Mb/s`;
   }
 
   function createCard(a) {
@@ -62,14 +63,14 @@
       '<span class="chip net-state"></span>' +
       "</div>" +
       '<div class="net-gauges">' +
-      `<figure class="net-gauge rx"><div class="gauge">${gaugeMarkup()}</div><figcaption><i></i>Réception</figcaption></figure>` +
-      `<figure class="net-gauge tx"><div class="gauge">${gaugeMarkup()}</div><figcaption><i></i>Envoi</figcaption></figure>` +
+      `<figure class="net-gauge rx"><div class="gauge">${gaugeMarkup()}</div><figcaption><i></i><span data-i18n="rx">${t("rx")}</span></figcaption></figure>` +
+      `<figure class="net-gauge tx"><div class="gauge">${gaugeMarkup()}</div><figcaption><i></i><span data-i18n="tx">${t("tx")}</span></figcaption></figure>` +
       "</div>" +
-      '<canvas class="spark" height="64" aria-label="Historique 60 s"></canvas>' +
+      `<canvas class="spark" height="64" aria-label="${t("hist60")}"></canvas>` +
       '<dl class="stats net-stats">' +
-      '<div><dt>Reçu</dt><dd data-k="rx"></dd></div>' +
-      '<div><dt>Envoyé</dt><dd data-k="tx"></dd></div>' +
-      '<div><dt>Lien</dt><dd data-k="link"></dd></div>' +
+      `<div><dt data-i18n="received">${t("received")}</dt><dd data-k="rx"></dd></div>` +
+      `<div><dt data-i18n="sent">${t("sent")}</dt><dd data-k="tx"></dd></div>` +
+      `<div><dt data-i18n="link">${t("link")}</dt><dd data-k="link"></dd></div>` +
       '<div class="wide"><dt>IPv4</dt><dd><span class="sensitive" data-k="ipv4"></span></dd></div>' +
       '<div class="wide"><dt>MAC</dt><dd><span class="sensitive" data-k="mac"></span></dd></div>' +
       '<div class="full"><dt>IPv6</dt><dd><span class="sensitive" data-k="ipv6"></span></dd></div>' +
@@ -80,7 +81,7 @@
   function setNetGauge(gauge, bps, linkBps, peak) {
     const r = fmtRate(bps);
     setSegments(gauge, fraction(bps, linkBps));
-    setReadout(gauge, r.num, r.unit, `pic ${fmtRate(peak).text}`);
+    setReadout(gauge, r.num, r.unit, t("peak", { n: fmtRate(peak).text }));
   }
 
   function updateCard(card, a) {
@@ -93,10 +94,10 @@
     el.querySelector(".net-icon").dataset.type = type;
     el.querySelector(".drive-name strong").textContent = a.name;
     const sub = el.querySelector(".drive-name span");
-    sub.textContent = `${TYPE_LABEL[a.type] || "Réseau"} · ${a.description}`;
+    sub.textContent = `${typeLabel(a.type)} · ${a.description}`;
     sub.title = a.description;
     const state = el.querySelector(".net-state");
-    state.textContent = a.connected ? "Connecté" : "Déconnecté";
+    state.textContent = a.connected ? t("netUp") : t("netDown");
     state.classList.toggle("on", a.connected);
 
     card.rx.push(a.rx_bps);
@@ -195,10 +196,13 @@
     $("netSummary").classList.toggle("is-rx", rx >= ACTIVE_BPS);
     $("netSummary").classList.toggle("is-tx", tx >= ACTIVE_BPS);
     $("netMeta").textContent =
-      `${list.length} adaptateur${list.length > 1 ? "s" : ""} · ${list.filter((a) => a.connected).length} connecté(s)`;
+      t("netMeta", { n: list.length, c: list.filter((a) => a.connected).length });
   }
 
+  let lastList = null;
+
   function render(list) {
+    lastList = list;
     const seen = new Set();
     list.forEach((a, idx) => {
       seen.add(a.id);
@@ -209,10 +213,10 @@
         if (!firstLoad) {
           card.el.classList.add("is-new");
           setTimeout(() => card.el.classList.remove("is-new"), 2500);
-          toast(`Réseau : ${a.name} détecté`, "add");
+          toast(t("netFound", { name: a.name }), "add");
         }
       } else if (card.connected !== a.connected) {
-        toast(`Réseau : ${a.name} ${a.connected ? "connecté" : "déconnecté"}`, a.connected ? "add" : "remove");
+        toast(t("netState", { name: a.name, state: a.connected ? t("netUp") : t("netDown") }), a.connected ? "add" : "remove");
       }
       card.connected = a.connected;
       if (grid.children[idx] !== card.el) grid.insertBefore(card.el, grid.children[idx] || null);
@@ -262,5 +266,8 @@
     setInterval(refresh, POLL_MS);
   }
 
+  document.addEventListener("dash:lang", () => {
+    if (lastList) render(lastList);
+  });
   window.Dash.network = { boot, setVisible };
 })();

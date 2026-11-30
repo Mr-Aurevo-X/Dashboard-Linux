@@ -24,6 +24,28 @@
     return (window.pywebview && window.pywebview.api) || null;
   }
 
+  function i18n() {
+    return window.DashI18n || null;
+  }
+
+  function t(key, vars) {
+    return i18n() ? i18n().t(key, vars) : key;
+  }
+
+  function sep() {
+    return i18n() && i18n().getLang() === "en" ? "." : ",";
+  }
+
+  function numFixed(n, digits) {
+    return Number(n).toFixed(digits).replace(".", sep());
+  }
+
+  function byteUnits() {
+    return i18n() && i18n().getLang() === "en"
+      ? ["B", "KB", "MB", "GB", "TB", "PB"]
+      : ["o", "Ko", "Mo", "Go", "To", "Po"];
+  }
+
   function fmtUnits(n, base, units, decimalsUnder = 100) {
     let i = 0;
     let v = Number(n) || 0;
@@ -32,10 +54,10 @@
       i++;
     }
     const digits = v >= decimalsUnder || i === 0 ? 0 : 1;
-    return `${v.toFixed(digits).replace(".", ",")} ${units[i]}`;
+    return `${numFixed(v, digits)} ${units[i]}`;
   }
 
-  const fmtBytes = (n) => fmtUnits(n, 1024, ["o", "Ko", "Mo", "Go", "To", "Po"]);
+  const fmtBytes = (n) => fmtUnits(n, 1024, byteUnits());
   const fmtBits = (n) => fmtUnits(n, 1000, ["b", "Kb", "Mb", "Gb", "Tb"]);
 
   function colorAt(f) {
@@ -109,24 +131,24 @@
   const esc = (s) =>
     String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-  const NUM = new Intl.NumberFormat("fr-BE", { maximumFractionDigits: 0 });
-  const fmtNum = (n) => NUM.format(Math.round(Number(n) || 0));
-  const fmtPct = (n, digits = 0) => `${(Number(n) || 0).toFixed(digits).replace(".", ",")} %`;
-  const fmtMHz = (mhz) => (mhz >= 1000 ? `${(mhz / 1000).toFixed(2).replace(".", ",")} GHz` : `${Math.round(mhz || 0)} MHz`);
+  const fmtNum = (n) =>
+    new Intl.NumberFormat(i18n() ? i18n().locale() : "fr-FR", { maximumFractionDigits: 0 }).format(Math.round(Number(n) || 0));
+  const fmtPct = (n, digits = 0) => `${numFixed(Number(n) || 0, digits)} %`;
+  const fmtMHz = (mhz) => (mhz >= 1000 ? `${numFixed(mhz / 1000, 2)} GHz` : `${Math.round(mhz || 0)} MHz`);
 
   /** 30 °C → cool end of the scale, `hot` °C → red. */
   const heatAt = (celsius, hot = 90) => colorAt((Number(celsius) - 30) / (hot - 30));
   const fmtTemp = (c) => (c == null ? "—" : `${Math.round(c)} °C`);
-  const fmtVolt = (v, digits = 3) => (v == null ? "—" : `${v.toFixed(digits).replace(".", ",")} V`);
+  const fmtVolt = (v, digits = 3) => (v == null ? "—" : `${numFixed(v, digits)} V`);
 
   function fmtDuration(seconds) {
     const s = Math.max(0, Math.floor(seconds));
     const d = Math.floor(s / 86400);
     const h = Math.floor((s % 86400) / 3600);
     const m = Math.floor((s % 3600) / 60);
-    if (d) return `${d} j ${h} h`;
-    if (h) return `${h} h ${String(m).padStart(2, "0")}`;
-    return `${m} min`;
+    if (d) return `${d} ${t("dayShort")} ${h} ${t("hourShort")}`;
+    if (h) return `${h} ${t("hourShort")} ${String(m).padStart(2, "0")}`;
+    return `${m} ${t("minShort")}`;
   }
 
   /** Line chart over a fixed window; series = [{ data, color }], values in 0..max. */
@@ -192,10 +214,14 @@
 
   const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-  /** KPI tiles: items = [{ id, label, color }] → creates once, then update by id. */
+  /** KPI tiles: items = [{ id, label, i18n, color }] → creates once, then update by id. */
   function kpiTiles(container, items) {
     container.innerHTML = items
-      .map((k) => `<div class="cx-kpi" style="--c:${k.color}"><span>${esc(k.label)}</span><b data-k="${k.id}">—</b></div>`)
+      .map((k) => {
+        const label = k.i18n ? t(k.i18n) : k.label;
+        const attr = k.i18n ? ` data-i18n="${esc(k.i18n)}"` : "";
+        return `<div class="cx-kpi" style="--c:${k.color}"><span${attr}>${esc(label)}</span><b data-k="${k.id}">—</b></div>`;
+      })
       .join("");
     return (id, text) => {
       const el = container.querySelector(`[data-k="${id}"]`);
@@ -240,7 +266,7 @@
   }
 
   window.Dash = {
-    $, api, esc, fmtBytes, fmtBits, fmtNum, fmtPct, fmtMHz, fmtDuration, fmtTemp, fmtVolt, colorAt, heatAt, cssVar,
+    $, api, esc, t, numFixed, fmtBytes, fmtBits, fmtNum, fmtPct, fmtMHz, fmtDuration, fmtTemp, fmtVolt, colorAt, heatAt, cssVar,
     gaugeMarkup, setSegments, setReadout, drawChart, kpiTiles, specList, toast, isPrivate, priv, bootPrivacy,
   };
 })();

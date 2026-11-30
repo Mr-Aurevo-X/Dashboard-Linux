@@ -86,7 +86,8 @@ body.theme-void-glow .btn.primary,
 body.theme-void-glow .btn.accent,
 body.theme-void-glow .about-btn,
 body.theme-void-glow .top-mode-tab,
-body.theme-void-glow .mode-tab {
+body.theme-void-glow .mode-tab,
+body.theme-void-glow .gpu-tab {
   border-radius: 10px;
   transition: background 0.25s, border-color 0.25s, color 0.2s, box-shadow 0.3s;
 }
@@ -104,7 +105,8 @@ body.theme-void-glow .btn:hover,
 body.theme-void-glow .pcd-btn:hover,
 body.theme-void-glow .about-btn:hover,
 body.theme-void-glow .top-mode-tab:hover,
-body.theme-void-glow .mode-tab:hover {
+body.theme-void-glow .mode-tab:hover,
+body.theme-void-glow .gpu-tab:hover {
   transform: none !important;
   box-shadow: 0 0 0 1px rgba(224, 53, 69, 0.5), 0 0 32px rgba(224, 53, 69, 0.4);
   border-color: rgba(224, 53, 69, 0.6);
@@ -119,7 +121,8 @@ body.theme-void-glow .btn.accent:hover {
 }
 
 body.theme-void-glow .top-mode-tab.active,
-body.theme-void-glow .mode-tab.active {
+body.theme-void-glow .mode-tab.active,
+body.theme-void-glow .gpu-tab.active {
   box-shadow: 0 0 18px rgba(224, 53, 69, 0.28);
   transform: none;
 }
@@ -210,14 +213,15 @@ body.theme-void-glow .about-card::-webkit-scrollbar-thumb:hover {
 
 /* À propos : ne pas couper legal / maj / chemins en fenêtre basse */
 body.theme-void-glow .about-dialog {
-  width: min(480px, 96vw);
-  max-width: min(480px, 96vw);
+  width: min(560px, 96vw);
+  max-width: min(560px, 96vw);
   max-height: min(90vh, 920px);
   margin: auto;
 }
 
 body.theme-void-glow .about-card {
   max-height: min(88vh, 880px);
+  overflow-y: auto;
   box-sizing: border-box;
 }
 

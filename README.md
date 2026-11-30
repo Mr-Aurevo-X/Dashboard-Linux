@@ -38,6 +38,12 @@ Prérequis : `flatpak`, `flatpak-builder` et Flathub.
 Utilise le Python de l'hôte si WebKitGTK 6 est installé (`webkitgtk-6.0` sur Arch/CachyOS,
 `gir1.2-webkit-6.0` sur Debian/Mint), sinon le runtime Flatpak `org.gnome.Platform//49`.
 
+## Langue et mises à jour (0.8.0)
+
+L’interface se traduit depuis la barre (FR | EN). La préférence est dans le dossier de données de Dashboard (`settings.json`), sur cette machine.
+
+Si la case est cochée, le programme lit la dernière release de `Mr-Aurevo-X/Dashboard-Linux-Releases` (GET seulement, pas de téléchargement) et affiche un bandeau. Le dépôt de releases est privé tant que le Flatpak 0.8.0 n’est pas testé : l’appel répond alors une erreur et aucun bandeau ne s’affiche. AMD et Intel sont lus par le noyau (DRM : `amdgpu`, `i915`, `xe`). NVIDIA passe par NVML. Ce n’est pas le code LibreHardwareMonitor de la version Windows.
+
 ## Architecture
 
 - `src/dashboard/shell.py` : fenêtre GTK4/WebKit, pont JS (`window.pywebview.api`), barre de titre HTML

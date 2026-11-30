@@ -13,12 +13,11 @@
   const PREF_NAMES = "dashboard.fanNames";
   const PREF_EMPTY = "dashboard.fanShowEmpty";
   const PALETTE = ["#4fd1ff", "#2fd6b5", "#b06bff", "#f0b446", "#ff6e3c", "#7c6cff", "#ff2d55", "#8be04e", "#3fb8ff"];
-  const GROUPS = { cpu: "Processeur", gpu: "Carte graphique", board: "Carte mère", memory: "Mémoire", other: "Autres" };
+  const GROUP_KEY = { cpu: "grpCpu", gpu: "grpGpu", board: "grpBoard", memory: "grpMemory", other: "grpOther" };
+  const groupName = (g) => (GROUP_KEY[g] ? D.t(GROUP_KEY[g]) : g);
   const RAIL_TOLERANCE = 0.05;
   const CMOS_LOW_V = 2.8;
-  const UNRELIABLE_HINT =
-    "Étiquette générique du contrôleur pour cette carte : la valeur ne correspond pas à une vraie mesure " +
-    "(le radiateur reste tiède). Affichée à titre indicatif.";
+  const unreliableHint = () => D.t("unreliableHint");
 
   const meta = new Map();
   const hist = new Map();
@@ -61,9 +60,9 @@
   }
 
   function stateText(f) {
-    if (f.rpm > 0) return f.pct != null ? `commande ${fmtPct(f.pct)}` : "en marche";
-    if (f.group === "gpu") return "à l'arrêt (mode 0 dB)";
-    return meta.get(f.id)?.seen ? "à l'arrêt" : "prise vide";
+    if (f.rpm > 0) return f.pct != null ? D.t("fanCmd", { n: fmtPct(f.pct) }) : D.t("fanRunning");
+    if (f.group === "gpu") return D.t("fanZero");
+    return meta.get(f.id)?.seen ? D.t("fanStopped") : D.t("fanEmpty");
   }
 
   function buildCards(list) {
@@ -71,22 +70,23 @@
       .map((f, i) =>
         `<article class="fan-card" data-id="${esc(f.id)}" style="--c:${PALETTE[i % PALETTE.length]}">` +
         '<header class="fan-head">' +
-        `<span class="fan-name" title="Double-clic pour renommer">${esc(label(f))}</span>` +
-        `<button type="button" class="fan-rename" title="Renommer" aria-label="Renommer ${esc(label(f))}">✎</button>` +
-        `<em class="fan-src">${esc(GROUPS[f.group] || f.hw)}</em></header>` +
+        `<span class="fan-name" title="${esc(D.t("fanRenameTitle"))}">${esc(label(f))}</span>` +
+        `<button type="button" class="fan-rename" title="${esc(D.t("fanRename"))}" aria-label="${esc(D.t("fanRename"))} ${esc(label(f))}">✎</button>` +
+        `<em class="fan-src">${esc(groupName(f.group) || f.hw)}</em></header>` +
         `<div class="gauge gauge-lg">${D.gaugeMarkup()}</div>` +
-        '<div class="fan-pwm"><span>Commande</span><div class="top-bar"><i></i></div><b>—</b></div>' +
-        '<dl class="fan-stats"><div><dt>Pic session</dt><dd data-k="peak">—</dd></div><div><dt>Échelle</dt><dd data-k="scale">—</dd></div></dl>' +
+        `<div class="fan-pwm"><span data-i18n="fanDuty">${esc(D.t("fanDuty"))}</span><div class="top-bar"><i></i></div><b>—</b></div>` +
+        `<dl class="fan-stats"><div><dt data-i18n="fanPeak">${esc(D.t("fanPeak"))}</dt><dd data-k="peak">—</dd></div><div><dt data-i18n="fanScale">${esc(D.t("fanScale"))}</dt><dd data-k="scale">—</dd></div></dl>` +
         "</article>"
       )
-      .join("") || '<p class="muted">Aucun ventilateur détecté.</p>';
+      .join("") || `<p class="muted">${esc(D.t("fanNone"))}</p>`;
     $("fanLegend").innerHTML = list
       .map((f, i) => `<i style="--c:${PALETTE[i % PALETTE.length]}"></i>${esc(label(f))}`)
       .join(" ");
   }
 
   function renderCards(list) {
-    const key = list.map((f) => `${f.id}=${label(f)}`).join("|");
+    const lang = window.DashI18n ? window.DashI18n.getLang() : "fr";
+    const key = `${lang}|` + list.map((f) => `${f.id}=${label(f)}`).join("|");
     if (key !== cardsKey && !editing) {
       cardsKey = key;
       buildCards(list);
@@ -97,7 +97,7 @@
       const m = meta.get(f.id);
       const g = card.querySelector(".gauge");
       D.setSegments(g, (f.rpm || 0) / m.scale);
-      D.setReadout(g, fmtNum(f.rpm || 0), "TR/MIN", stateText(f));
+      D.setReadout(g, fmtNum(f.rpm || 0), D.t("rpm").toUpperCase(), stateText(f));
       card.classList.toggle("is-idle", !(f.rpm > 0));
       const bar = card.querySelector(".fan-pwm i");
       bar.style.width = `${f.pct ?? 0}%`;
@@ -152,15 +152,15 @@
     }
     $("fanTemps").innerHTML = [...groups.entries()]
       .map(([g, rows]) =>
-        `<h4 class="sensor-group">${esc(GROUPS[g] || g)}</h4>` +
+        `<h4 class="sensor-group">${esc(groupName(g) || g)}</h4>` +
         rows
           .map((t) => {
             const f = Math.min(1, t.value / 100);
             const flag = t.unreliable
-              ? ` <em class="sensor-flag" title="${esc(UNRELIABLE_HINT)}">non fiable</em>`
+              ? ` <em class="sensor-flag" title="${esc(unreliableHint())}">${esc(D.t("unreliable"))}</em>`
               : "";
             return (
-              `<div class="sensor-row${t.unreliable ? " is-unreliable" : ""}"${t.unreliable ? ` title="${esc(UNRELIABLE_HINT)}"` : ""}>` +
+              `<div class="sensor-row${t.unreliable ? " is-unreliable" : ""}"${t.unreliable ? ` title="${esc(unreliableHint())}"` : ""}>` +
               `<div class="top-row"><span class="top-label"><b>${esc(t.name)}</b>${flag}</span>` +
               `<span class="top-meta mono">${fmtTemp(t.value)}${t.max ? ` <small>max ${fmtTemp(t.max)}</small>` : ""}</span></div>` +
               `<div class="top-bar"><i style="width:${(f * 100).toFixed(1)}%;--c:${t.unreliable ? "#5a5f6b" : heatAt(t.value)}"></i></div></div>`
@@ -168,7 +168,7 @@
           })
           .join("")
       )
-      .join("") || '<p class="muted">Aucune sonde de température.</p>';
+      .join("") || `<p class="muted">${esc(D.t("noTemps"))}</p>`;
   }
 
   function renderVolts(volts) {
@@ -178,25 +178,25 @@
         let warn = false;
         if (/cmos|vbat/i.test(v.name)) {
           warn = v.value < CMOS_LOW_V;
-          note = warn ? "pile faible" : "pile OK";
+          note = warn ? D.t("cmosLow") : D.t("cmosOk");
         } else if (v.nominal) {
           const dev = (v.value - v.nominal) / v.nominal;
           warn = Math.abs(dev) > RAIL_TOLERANCE;
-          note = `${dev >= 0 ? "+" : ""}${(dev * 100).toFixed(1).replace(".", ",")} %`;
+          note = `${dev >= 0 ? "+" : ""}${D.numFixed(dev * 100, 1)} %`;
         }
         return (
           `<div class="volt-row${warn ? " is-warn" : ""}"><span>${esc(v.name)}</span>` +
           `<b class="mono">${fmtVolt(v.value)}</b><small>${esc(note)}</small></div>`
         );
       })
-      .join("") || '<p class="muted">Aucune tension lue.</p>';
+      .join("") || `<p class="muted">${esc(D.t("noVolts"))}</p>`;
   }
 
   function hintText(s, admin) {
-    if (!s || s.status === "loading" || s.status === "idle") return "Initialisation des capteurs matériels (≈ 5 s)…";
-    if (s.status === "unavailable") return `Capteurs matériels indisponibles : ${s.error || "erreur inconnue"}`;
-    if (!admin) return "Lance le Dashboard en administrateur pour lire les ventilateurs de la carte mère.";
-    return s.hint || "";
+    if (!s || s.status === "loading" || s.status === "idle") return D.t("sensorsInit");
+    if (s.status === "unavailable") return D.t("sensorsDown", { err: s.error || D.t("sensorsUnknown") });
+    if (!admin) return D.t("fanAdmin");
+    return "";
   }
 
   function update(res) {
@@ -209,8 +209,8 @@
     const active = fans.filter((f) => f.rpm > 0);
     const fastest = active.reduce((a, f) => (!a || f.rpm > a.rpm ? f : a), null);
     $("fanSideActive").textContent = fans.length ? String(active.length) : "—";
-    $("fanSideOf").textContent = fans.length ? `actifs sur ${fans.length} prises` : "ventilateurs actifs";
-    $("fanSideTop").textContent = fastest ? `${fmtNum(fastest.rpm)} tr/min` : "—";
+    $("fanSideOf").textContent = fans.length ? D.t("fansOf", { n: fans.length }) : D.t("fansActive");
+    $("fanSideTop").textContent = fastest ? `${fmtNum(fastest.rpm)} ${D.t("rpm")}` : "—";
     $("fanSideCpu").textContent = fmtTemp(s?.cpu?.temp);
     $("fanSideGpu").textContent = fmtTemp(res.gpu?.gpus?.[0]?.temp);
     const board = (s?.temps || []).find((t) => t.group === "board" && /system|motherboard|carte/i.test(t.name));
@@ -226,8 +226,8 @@
     $("fanHint").textContent = hint;
     const chips = [...new Set(fans.filter((f) => f.group === "board").map((f) => f.hw))];
     $("fanMeta").textContent = fans.length
-      ? [chips.join(", "), `${fans.filter((f) => f.rpm > 0).length} actifs sur ${fans.length} prises`].filter(Boolean).join(" · ")
-      : hint && !s?.hint ? "Lecture des capteurs…" : "Aucun contrôleur de ventilateurs détecté.";
+      ? [chips.join(", "), D.t("fanActiveOf", { active: fans.filter((f) => f.rpm > 0).length, n: fans.length })].filter(Boolean).join(" · ")
+      : hint || D.t("fanNoneCtrl");
     renderCards(list || shown(fans));
     renderChart(list || shown(fans));
     renderTempChart();
@@ -288,5 +288,14 @@
   }
 
   window.addEventListener("resize", () => visible && last && render(last));
+  document.addEventListener("dash:lang", () => {
+    cardsKey = "";
+    if (!last) return;
+    const fans = last.sensors?.fans || [];
+    $("fanSideOf").textContent = fans.length ? D.t("fansOf", { n: fans.length }) : D.t("fansActive");
+    const fastest = fans.filter((f) => f.rpm > 0).reduce((a, f) => (!a || f.rpm > a.rpm ? f : a), null);
+    $("fanSideTop").textContent = fastest ? `${fmtNum(fastest.rpm)} ${D.t("rpm")}` : "—";
+    if (visible) render(last);
+  });
   D.fans = { update, setVisible };
 })();

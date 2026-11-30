@@ -23,6 +23,7 @@ modules:
       - find /app/lib/dashboard -name __pycache__ -prune -exec rm -rf {} +
       - cp -a ui /app/share/dashboard/ui
       - cp -a data/geo /app/share/dashboard/data/geo
+      - install -Dm644 data/crypto_donations.json /app/share/dashboard/data/crypto_donations.json
       - install -Dm644 VERSION /app/share/dashboard/VERSION
       - install -Dm644 data/icon.svg /app/share/icons/hicolor/scalable/apps/io.github.mraurevox.Dashboard.svg
       - install -Dm644 data/icon-symbolic.svg /app/share/icons/hicolor/symbolic/apps/io.github.mraurevox.Dashboard-symbolic.svg

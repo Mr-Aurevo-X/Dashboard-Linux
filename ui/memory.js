@@ -11,11 +11,11 @@
 
   const HISTORY = 60;
   const COMPOSITION = [
-    { key: "in_use", label: "Utilisée", color: "#b06bff", hint: "Mémoire occupée par les processus, les pilotes et le système." },
-    { key: "modified", label: "Modifiée", color: "#f0b446", hint: "Pages à écrire sur le disque avant de pouvoir être réutilisées." },
-    { key: "standby", label: "En attente", color: "#3fb8ff", hint: "Cache de données récentes, libéré instantanément si besoin." },
-    { key: "free", label: "Libre", color: "#2fd6b5", hint: "Mémoire vide, immédiatement disponible." },
-    { key: "reserved", label: "Réservée matériel", color: "#5a5f6b", hint: "Réservée par le BIOS, l'iGPU ou des périphériques." },
+    { key: "in_use", i18n: "memInUse", hint: "memInUseHint", color: "#b06bff" },
+    { key: "modified", i18n: "memModified", hint: "memModifiedHint", color: "#f0b446" },
+    { key: "standby", i18n: "memStandby", hint: "memStandbyHint", color: "#3fb8ff" },
+    { key: "free", i18n: "memFree", hint: "memFreeHint", color: "#2fd6b5" },
+    { key: "reserved", i18n: "memReserved", hint: "memReservedHint", color: "#5a5f6b" },
   ];
 
   const hist = { used: [], commit: [] };
@@ -42,21 +42,19 @@
     const speed = Math.max(0, ...mods.map((m) => m.configured || m.speed));
     const total = mods.reduce((s, m) => s + m.size_mb, 0);
     $("memMeta").textContent = [
-      total ? `${Math.round(total / 1024)} Go` : "",
+      total ? D.t("gb", { n: Math.round(total / 1024) }) : "",
       types,
       speed ? `${speed} MT/s` : "",
-      slots ? `${mods.length}/${slots} emplacements` : "",
-      mods.length >= 2 ? (mods.length % 2 === 0 ? "double canal" : "") : mods.length === 1 ? "simple canal" : "",
-    ].filter(Boolean).join(" · ") || "Mémoire physique";
-    $("memSlotsMeta").textContent = slots ? `${mods.length} / ${slots} occupés · max ${fmtBytes(res.memory.max_bytes)}` : "";
+      slots ? D.t("slotsWord", { n: `${mods.length}/${slots}` }) : "",
+      mods.length >= 2 ? (mods.length % 2 === 0 ? D.t("dual") : "") : mods.length === 1 ? D.t("single") : "",
+    ].filter(Boolean).join(" · ") || D.t("memPhysical");
+    $("memSlotsMeta").textContent = slots ? D.t("slotsMeta", { n: mods.length, slots, max: fmtBytes(res.memory.max_bytes) }) : "";
     renderModules(res.memory?.modules || [], slots);
     const rated = Math.max(0, ...mods.map((m) => m.rated || 0));
     const hint = $("memHint");
     hint.hidden = !(rated && speed && rated > speed + 100);
     if (!hint.hidden) {
-      hint.textContent =
-        `Tes barrettes sont prévues pour ${rated} MT/s mais tournent à ${speed} MT/s : ` +
-        "le profil XMP / DOCP / EXPO n'est probablement pas activé dans le BIOS.";
+      hint.textContent = D.t("xmp", { rated, speed });
     }
   }
 
@@ -65,30 +63,35 @@
     const empty = Math.max(0, slots - filled.length);
     const cards = filled.map((m) => {
       const speed = m.configured || m.speed;
-      const title = [m.bank, m.slot].filter(Boolean).join(" · ") || "Emplacement";
+      const title = [m.bank, m.slot].filter(Boolean).join(" · ") || D.t("slot");
       return (
         '<article class="dimm">' +
         `<div class="dimm-chip" aria-hidden="true">${"<i></i>".repeat(8)}</div>` +
-        `<div class="dimm-head"><strong>${esc(Math.round(m.size_mb / 1024))} Go</strong><span>${esc(m.type)} ${esc(m.form)}</span></div>` +
+        `<div class="dimm-head"><strong>${esc(D.t("gb", { n: Math.round(m.size_mb / 1024) }))}</strong><span>${esc(m.type)} ${esc(m.form)}</span></div>` +
         `<p class="dimm-slot">${esc(title)}</p>` +
         '<dl class="spec-list compact">' +
-        `<div><dt>Vitesse</dt><dd>${speed ? `${speed} MT/s` : "—"}${m.rated ? ` <em class="warn">/ ${m.rated}</em>` : ""}</dd></div>` +
-        `<div><dt>Marque</dt><dd>${esc(m.manufacturer || "—")}</dd></div>` +
-        `<div><dt>Référence</dt><dd>${esc(m.part || "—")}</dd></div>` +
-        `<div><dt>Rangs</dt><dd>${m.rank || "—"}</dd></div>` +
-        `<div><dt>Tension</dt><dd>${m.voltage_mv ? `${(m.voltage_mv / 1000).toFixed(2).replace(".", ",")} V` : "—"}</dd></div>` +
-        `<div><dt>Largeur</dt><dd>${m.data_width ? `${m.data_width} bits` : "—"}</dd></div>` +
-        '<div><dt>Température</dt><dd data-dimm-temp>—</dd></div>' +
+        `<div><dt>${esc(D.t("speed"))}</dt><dd>${speed ? `${speed} MT/s` : "—"}${m.rated ? ` <em class="warn">/ ${m.rated}</em>` : ""}</dd></div>` +
+        `<div><dt>${esc(D.t("brand"))}</dt><dd>${esc(m.manufacturer || "—")}</dd></div>` +
+        `<div><dt>${esc(D.t("part"))}</dt><dd>${esc(m.part || "—")}</dd></div>` +
+        `<div><dt>${esc(D.t("ranks"))}</dt><dd>${m.rank || "—"}</dd></div>` +
+        `<div><dt>${esc(D.t("voltage"))}</dt><dd>${m.voltage_mv ? `${D.numFixed(m.voltage_mv / 1000, 2)} V` : "—"}</dd></div>` +
+        `<div><dt>${esc(D.t("width"))}</dt><dd>${m.data_width ? esc(D.t("bits", { n: m.data_width })) : "—"}</dd></div>` +
+        `<div><dt>${esc(D.t("temp"))}</dt><dd data-dimm-temp>—</dd></div>` +
         "</dl></article>"
       );
     });
-    for (let i = 0; i < empty; i++) cards.push('<article class="dimm is-empty"><p>Emplacement libre</p></article>');
-    $("memModules").innerHTML = cards.join("") || '<p class="muted">Informations SMBIOS indisponibles (udev).</p>';
+    for (let i = 0; i < empty; i++) cards.push(`<article class="dimm is-empty"><p>${esc(D.t("slotEmpty"))}</p></article>`);
+    $("memModules").innerHTML = cards.join("") || `<p class="muted">${esc(D.t("noSmbios"))}</p>`;
   }
 
   function renderComposition(m) {
     const total = m.installed || m.total;
-    const parts = COMPOSITION.map((c) => ({ ...c, value: m.composition[c.key] || 0 })).filter((c) => c.value > 0);
+    const parts = COMPOSITION.map((c) => ({
+      ...c,
+      label: D.t(c.i18n),
+      hint: D.t(c.hint),
+      value: m.composition[c.key] || 0,
+    })).filter((c) => c.value > 0);
     $("memBar").innerHTML = parts
       .map((c) => `<i style="flex:${c.value};--c:${c.color}" title="${esc(c.label)} : ${fmtBytes(c.value)}"></i>`)
       .join("");
@@ -109,11 +112,11 @@
               '<div class="pagefile">' +
               `<div class="top-row"><span class="top-label"><b>${esc(p.name)}</b></span><span class="top-meta">${fmtBytes(p.used)} / ${fmtBytes(p.total)}</span></div>` +
               `<div class="top-bar"><i style="width:${(f * 100).toFixed(1)}%;--c:${colorAt(f)}"></i></div>` +
-              `<small class="muted">Pic : ${fmtBytes(p.peak)}</small></div>`
+              `<small class="muted">${esc(D.t("pagePeak", { n: fmtBytes(p.peak) }))}</small></div>`
             );
           })
           .join("")
-      : '<p class="muted">Aucun fichier d\'échange.</p>';
+      : `<p class="muted">${esc(D.t("noPage"))}</p>`;
   }
 
   function renderProcs(list, total) {
@@ -130,14 +133,14 @@
   function ensureKpis() {
     if (setKpi) return;
     setKpi = D.kpiTiles($("memKpis"), [
-      { id: "avail", label: "Disponible", color: "#2fd6b5" },
-      { id: "commit", label: "Validée", color: "#3fb8ff" },
-      { id: "cache", label: "En cache", color: "#6a9bb8" },
-      { id: "paged", label: "Slab récupérable", color: "#7c6cff" },
-      { id: "nonpaged", label: "Noyau non récupérable", color: "#f0b446" },
-      { id: "compressed", label: "Compressée (zram)", color: "#ff6e3c" },
-      { id: "pages", label: "Pages/s", color: "#ff2d55" },
-      { id: "faults", label: "Défauts de page/s", color: "#a3a9b5" },
+      { id: "avail", i18n: "kpiAvail", color: "#2fd6b5" },
+      { id: "commit", i18n: "kpiCommit", color: "#3fb8ff" },
+      { id: "cache", i18n: "kpiCache", color: "#6a9bb8" },
+      { id: "paged", i18n: "kpiPaged", color: "#7c6cff" },
+      { id: "nonpaged", i18n: "kpiNonpaged", color: "#f0b446" },
+      { id: "compressed", i18n: "kpiCompressed", color: "#ff6e3c" },
+      { id: "pages", i18n: "kpiPages", color: "#ff2d55" },
+      { id: "faults", i18n: "kpiFaults", color: "#a3a9b5" },
     ]);
   }
 
@@ -150,7 +153,7 @@
     for (const k of Object.keys(hist)) if (hist[k].length > HISTORY) hist[k].shift();
 
     $("memSideUsed").textContent = fmtBytes(m.used);
-    $("memSideOf").textContent = `sur ${fmtBytes(m.total)}`;
+    $("memSideOf").textContent = D.t("ofTotal", { n: fmtBytes(m.total) });
     $("memSideAvail").textContent = fmtBytes(m.available);
     $("memSideLoad").textContent = fmtPct(m.load);
     $("memSideCommit").textContent = fmtBytes(m.commit);
@@ -163,12 +166,12 @@
   function renderTemps(s) {
     const temps = s?.memory?.temps || [];
     const ready = s?.status === "ready" && s.memory?.dimms > 0;
-    const fallback = ready ? "sans capteur" : "—";
+    const fallback = ready ? D.t("noSensor") : "—";
     $("memSideTemp").textContent = temps.length ? D.fmtTemp(Math.max(...temps.map((t) => t.temp))) : fallback;
     document.querySelectorAll("[data-dimm-temp]").forEach((el, i) => {
       const t = temps[i]?.temp;
       el.textContent = t != null ? D.fmtTemp(t) : fallback;
-      el.title = t == null && ready ? "Ces barrettes n'embarquent pas de sonde thermique (SPD sans TS)." : "";
+      el.title = t == null && ready ? D.t("noDimmSensor") : "";
     });
   }
 
@@ -193,7 +196,7 @@
     setKpi("cache", fmtBytes(cached(m)));
     setKpi("paged", fmtBytes(m.pool_paged));
     setKpi("nonpaged", fmtBytes(m.pool_nonpaged));
-    setKpi("compressed", m.compressed == null ? "désactivée" : fmtBytes(m.compressed));
+    setKpi("compressed", m.compressed == null ? D.t("compressionOff") : fmtBytes(m.compressed));
     setKpi("pages", fmtNum(m.pages_sec));
     setKpi("faults", fmtNum(m.faults_sec));
     renderPagefiles(m.pagefiles || []);
@@ -206,5 +209,10 @@
   }
 
   window.addEventListener("resize", () => visible && last && render(last));
+  document.addEventListener("dash:lang", () => {
+    if (info) setInfo(info);
+    if (visible && last) render(last);
+    else if (last) renderTemps(last.sensors);
+  });
   D.memory = { setInfo, update, setVisible };
 })();

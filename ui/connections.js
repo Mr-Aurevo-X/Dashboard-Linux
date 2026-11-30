@@ -6,7 +6,7 @@
 (function () {
   "use strict";
 
-  const { $, api, fmtBytes, colorAt, toast, isPrivate, priv } = window.Dash;
+  const { $, api, fmtBytes, colorAt, toast, isPrivate, priv, t } = window.Dash;
 
   const POLL_MS = 2000;
   const TOP_N = 6;
@@ -33,6 +33,18 @@
 
   const rate = (bps) => (bps > 0 ? `${fmtBytes(bps)}/s` : "—");
 
+  /** GeoLite stores a French name. The visible label follows the sidebar language. */
+  function countryName(code, fallback) {
+    const iso = String(code || "").toUpperCase();
+    if (!/^[A-Z]{2}$/.test(iso)) return fallback || "";
+    try {
+      const loc = window.DashI18n ? window.DashI18n.locale() : "fr-FR";
+      const label = new Intl.DisplayNames([loc], { type: "region" }).of(iso);
+      if (label && label.toUpperCase() !== iso) return label;
+    } catch (_) {}
+    return fallback || iso;
+  }
+
   function hashColor(name) {
     let h = 0;
     for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
@@ -41,7 +53,7 @@
 
   /** `{ip}` in text is replaced by the (maskable) IP. */
   function pushAlert(level, text, ip = "") {
-    alerts.unshift({ level, text, ip, time: new Date().toLocaleTimeString("fr-BE") });
+    alerts.unshift({ level, text, ip, time: new Date().toLocaleTimeString(window.DashI18n ? window.DashI18n.locale() : "fr-FR") });
     if (alerts.length > MAX_ALERTS) alerts.pop();
     if (level === "crit") toast(text.replace("{ip}", priv(ip)), "remove");
   }
@@ -57,12 +69,12 @@
       if (p.name === CLOSED_PROGRAM) continue;
       if (!knownPrograms.has(p.name)) {
         knownPrograms.add(p.name);
-        if (!warm) pushAlert("info", `Nouveau programme réseau : ${p.name}`);
+        if (!warm) pushAlert("info", t("newProg", { name: p.name }));
       }
       const total = p.rx_bps + p.tx_bps;
       if (threshold > 0 && total >= threshold && now - (lastRateAlert.get(p.name) || 0) > RATE_COOLDOWN_MS) {
         lastRateAlert.set(p.name, now);
-        pushAlert("warn", `${p.name} dépasse ${$("cxThreshold").value} Mo/s (↓ ${rate(p.rx_bps)} · ↑ ${rate(p.tx_bps)})`);
+        pushAlert("warn", t("overRate", { name: p.name, n: $("cxThreshold").value, rx: rate(p.rx_bps), tx: rate(p.tx_bps) }));
       }
     }
     for (const c of res.connections) {
@@ -70,7 +82,7 @@
       const key = `${c.program}|${c.remote}`;
       if (flaggedSeen.has(key)) continue;
       flaggedSeen.add(key);
-      pushAlert("crit", `${c.program} → {ip} (liste noire${c.asn ? ` · ${c.asn}` : ""})`, c.remote);
+      pushAlert("crit", t("blackHit", { name: c.program, ip: "{ip}", asn: c.asn ? ` · ${c.asn}` : "" }), c.remote);
     }
   }
 
@@ -93,19 +105,19 @@
   function rowMatches(c, q) {
     if (proto !== "all" && c.proto !== proto) return false;
     if (!q) return true;
-    return [c.program, c.remote, c.host, c.asn, c.service, c.country, c.country_name, String(c.rport)]
+    return [c.program, c.remote, c.host, c.asn, c.service, c.country, countryName(c.country, c.country_name), String(c.rport)]
       .some((v) => String(v || "").toLowerCase().includes(q));
   }
 
   function closeButton(c) {
     if (!c.closable) {
-      const why = c.proto === "udp" ? "UDP : pas de connexion à couper" : "Couper une connexion demande les droits root sous Linux";
-      return `<button type="button" class="cx-kill" disabled title="${esc(why)}">Couper</button>`;
+      const why = c.proto === "udp" ? t("udpWhy") : c.remote.includes(":") ? t("ipv6Why") : t("cutRoot");
+      return `<button type="button" class="cx-kill" disabled title="${esc(why)}">${esc(t("cut"))}</button>`;
     }
     const armed = armedKey === connKey(c) ? " is-armed" : "";
     return (
       `<button type="button" class="cx-kill${armed}" data-lport="${c.local_port}" data-remote="${esc(c.remote)}" data-rport="${c.rport}"` +
-      ` title="Couper ${esc(c.program)} → ${esc(priv(c.remote))}:${c.rport}">${armed ? "Confirmer ?" : "Couper"}</button>`
+      ` title="${esc(t("cutTitle", { prog: c.program, remote: priv(c.remote), port: c.rport }))}">${esc(armed ? t("confirm") : t("cut"))}</button>`
     );
   }
 
@@ -127,12 +139,12 @@
     btn.disabled = true;
     const res = await api().close_connection(Number(btn.dataset.lport), btn.dataset.remote, Number(btn.dataset.rport));
     if (res && res.ok) {
-      toast(`Connexion coupée : ${priv(btn.dataset.remote)}:${btn.dataset.rport}`, "remove");
-      pushAlert("info", `Connexion coupée manuellement : {ip}:${btn.dataset.rport}`, btn.dataset.remote);
+      toast(t("cutDone", { remote: priv(btn.dataset.remote), port: btn.dataset.rport }), "remove");
+      pushAlert("info", t("cutManual", { ip: "{ip}", port: btn.dataset.rport }), btn.dataset.remote);
       renderAlerts();
       refresh();
     } else {
-      toast(`Impossible de couper : ${res?.error || "erreur"}`, "remove");
+      toast(t("cutFail", { err: res?.error || t("err") }), "remove");
       btn.disabled = false;
     }
   }
@@ -146,12 +158,12 @@
       .map(
         (c) =>
           `<tr class="${c.flagged ? "is-flagged" : ""}${c.rx_bps + c.tx_bps > 16384 ? " is-active" : ""}">` +
-          `<td><span class="prog-dot" style="--c:${hashColor(c.program)}"></span>${esc(c.program)}<small>${esc(c.pid)}</small></td>` +
+          `<td><span class="prog-dot" style="--c:${hashColor(c.program)}"></span>${esc(c.program === CLOSED_PROGRAM ? t("closedProg") : c.program)}<small>${esc(c.pid)}</small></td>` +
           `<td><span class="proto ${c.proto}">${c.proto.toUpperCase()}</span></td>` +
           `<td class="mono"><span class="sensitive">${esc(c.remote)}</span><small>:${c.rport}</small></td>` +
           `<td class="ellip" title="${esc(isPrivate() ? c.asn : [c.host, c.asn].filter(Boolean).join("\n"))}">` +
           `${c.host && !isPrivate() ? `<span class="sensitive">${esc(c.host)}</span>` : esc(c.asn || "—")}</td>` +
-          `<td>${c.country ? `<span class="cc" title="${esc(c.country_name)}">${esc(c.country)}</span>` : "—"}</td>` +
+          `<td>${c.country ? `<span class="cc" title="${esc(countryName(c.country, c.country_name))}">${esc(c.country)}</span>` : "—"}</td>` +
           `<td>${esc(c.service || "—")}</td>` +
           `<td><span class="state s-${(c.state || "").toLowerCase()}">${esc(c.state || "—")}</span></td>` +
           `<td class="mono num rx">${rate(c.rx_bps)}</td>` +
@@ -165,15 +177,19 @@
   function renderAlerts() {
     $("cxAlerts").innerHTML =
       alerts.map((a) => `<li class="al-${esc(a.level)}"><time>${esc(a.time)}</time><span>${alertHtml(a)}</span></li>`).join("") ||
-      '<li class="al-none"><span>Aucune alerte.</span></li>';
+      `<li class="al-none"><span>${esc(t("noAlerts"))}</span></li>`;
   }
 
   function renderBanner(res) {
     const cap = res.capture || {};
     let text = "";
-    if (!cap.available) text = "Compteurs de sockets indisponibles : liste des connexions disponible, mais pas les débits.";
-    else if (cap.error) text = `Lecture des sockets en erreur : ${cap.error}`;
-    else if (!res.geo) text = "Bases GeoLite2 absentes (data/geo) : pays et ASN indisponibles.";
+    if (!cap.available) text = t("noNpcap");
+    else if (cap.error) text = t("npcapErr", { err: cap.error });
+    else if (!res.geo) text = t("noGeo");
+    if (res.admin === false) {
+      const note = t("cxStandard");
+      text = text ? `${text} ${note}` : note;
+    }
     $("cxBanner").hidden = !text;
     $("cxBanner").textContent = text;
   }
@@ -191,26 +207,36 @@
       $("cxTopPrograms"),
       res.programs,
       (p) => p.rx_bps + p.tx_bps + p.conns,
-      (p) => `<b>${esc(p.name)}</b> <small class="muted">×${p.conns}</small>`,
+      (p) => `<b>${esc(p.name === CLOSED_PROGRAM ? t("closedProg") : p.name)}</b> <small class="muted">×${p.conns}</small>`,
       (p) => `↓ ${rate(p.rx_bps)} · ↑ ${rate(p.tx_bps)}`
     );
     topList(
       $("cxTopCountries"),
       res.countries,
       (c) => c.conns,
-      (c) => `<span class="cc">${esc(c.code)}</span> ${esc(c.name)}`,
-      (c) => `${c.conns} conn. · ${fmtBytes(c.bytes)}`
+      (c) => `<span class="cc">${esc(c.code)}</span> ${esc(countryName(c.code, c.name))}`,
+      (c) => t("connBytes", { n: c.conns, b: fmtBytes(c.bytes) })
     );
-    topList($("cxTopServices"), res.services, (s2) => s2.conns, (s2) => `<b>${esc(s2.name)}</b>`, (s2) => `${s2.conns} conn.`);
+    topList($("cxTopServices"), res.services, (s2) => s2.conns, (s2) => `<b>${esc(s2.name)}</b>`, (s2) => t("connCount", { n: s2.conns }));
     renderTable(res.connections);
     renderBanner(res);
     $("cxMeta").textContent =
-      `${res.connections.length} connexions · ${new Date().toLocaleTimeString("fr-BE")}`;
+      t("connsMeta", {
+        n: res.connections.length,
+        p: res.capture?.packets ?? 0,
+        time: new Date().toLocaleTimeString(window.DashI18n ? window.DashI18n.locale() : "fr-FR"),
+      });
   }
 
-  async function refresh() {
+  let refreshQueued = false;
+
+  async function refresh(followUp) {
     const a = api();
-    if (inFlight || document.hidden || !a || !a.conn_stats) return;
+    if (document.hidden || !a || !a.conn_stats) return;
+    if (inFlight) {
+      if (followUp) refreshQueued = true;
+      return;
+    }
     inFlight = true;
     try {
       const res = await a.conn_stats($("cxRdns").checked);
@@ -225,25 +251,55 @@
       /* bridge busy — next tick */
     } finally {
       inFlight = false;
+      if (refreshQueued) {
+        refreshQueued = false;
+        refresh(true);
+      }
     }
   }
 
-  function setVisible(on) {
+  let captureChain = Promise.resolve();
+
+  function captureWanted() {
+    return visible && !document.hidden;
+  }
+
+  function syncCapture() {
+    const want = captureWanted();
+    captureChain = captureChain.then(async () => {
+      const a = api();
+      if (!a || typeof a.conn_watch !== "function") return;
+      try {
+        await a.conn_watch(want);
+      } catch (_) {
+        /* bridge busy — the next tab change retries */
+      }
+    });
+    return captureChain;
+  }
+
+  async function setVisible(on) {
     visible = on;
-    if (on && last) render(last);
+    await syncCapture();
+    if (!captureWanted()) return;
+    if (last) render(last);
+    refresh(true);
   }
 
   async function blacklistAction(method) {
     const a = api();
     if (!a) return;
-    const res = await a[method]();
+    let res = null;
+    if (method === "import_blacklist") res = await a.import_blacklist();
+    else if (method === "clear_blacklist") res = await a.clear_blacklist(true);
+    else return;
     if (res && res.ok) {
       $("cxBlCount").textContent = res.count;
       flaggedSeen.clear();
-      toast(res.count ? `Liste noire : ${res.count} entrées` : "Liste noire vidée", "add");
+      toast(res.count ? t("blCount", { n: res.count }) : t("blEmpty"), "add");
       refresh();
     } else if (res && res.error) {
-      toast(`Liste noire : ${res.error}`, "remove");
+      toast(t("blErr", { err: res.error }), "remove");
     }
   }
 
@@ -254,7 +310,29 @@
     $("cxThreshold").addEventListener("change", () => localStorage.setItem(PREF_THRESHOLD, $("cxThreshold").value));
     $("cxRdns").addEventListener("change", () => localStorage.setItem(PREF_RDNS, $("cxRdns").checked ? "1" : "0"));
     $("cxBlImport").addEventListener("click", () => blacklistAction("import_blacklist"));
-    $("cxBlClear").addEventListener("click", () => blacklistAction("clear_blacklist"));
+    let blArmed = false;
+    let blTimer = 0;
+    const clearBtn = $("cxBlClear");
+    const disarmClear = () => {
+      blArmed = false;
+      clearTimeout(blTimer);
+      clearBtn.classList.remove("is-armed");
+      clearBtn.textContent = t("cxClear");
+      clearBtn.title = t("cxClearTitle");
+    };
+    clearBtn.addEventListener("click", () => {
+      if (!blArmed) {
+        blArmed = true;
+        clearBtn.classList.add("is-armed");
+        clearBtn.textContent = t("confirmClear");
+        clearBtn.title = t("cxClearAgain");
+        clearTimeout(blTimer);
+        blTimer = setTimeout(disarmClear, 3000);
+        return;
+      }
+      disarmClear();
+      blacklistAction("clear_blacklist");
+    });
     $("cxOpenK9").addEventListener("click", async () => {
       const res = await api().open_k9();
       if (res && !res.ok) toast(`K-9 : ${res.error}`, "remove");
@@ -272,6 +350,26 @@
       })
     );
     document.addEventListener("dash:privacy", () => last && renderTable(last.connections));
+    document.addEventListener("dash:lang", () => {
+      if (blArmed) {
+        clearBtn.textContent = t("confirmClear");
+        clearBtn.title = t("cxClearAgain");
+      } else {
+        disarmClear();
+      }
+      renderAlerts();
+      if (last && visible) render(last);
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!visible) return;
+      syncCapture().then(() => {
+        if (!document.hidden) refresh(true);
+      });
+    });
+    window.addEventListener("pagehide", () => {
+      visible = false;
+      syncCapture();
+    });
     renderAlerts();
     refresh();
     setInterval(refresh, POLL_MS);

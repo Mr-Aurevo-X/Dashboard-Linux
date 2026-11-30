@@ -38,29 +38,31 @@
     info = res;
     const c = res.cpu;
     $("cpuName").textContent = c.name;
-    const cores = c.hybrid ? `${c.cores} cœurs (${c.p_cores} P + ${c.e_cores} E)` : `${c.cores} cœurs`;
+    const cores = c.hybrid
+      ? D.t("coresHybrid", { n: c.cores, p: c.p_cores, e: c.e_cores })
+      : D.t("coresWord", { n: c.cores });
     $("cpuMeta").textContent = [cores, `${c.threads} threads`, c.socket && `Socket ${c.socket}`].filter(Boolean).join(" · ");
     D.specList($("cpuSpecs"), [
-      ["Fabricant", c.vendor],
-      ["Identifiant", c.identifier.replace(/^AMD64 |^Intel64 /, "")],
-      ["Socket", c.socket],
-      ["Cœurs / threads", `${c.cores} / ${c.threads}`],
-      ["Fréquence de base", c.base_mhz ? fmtMHz(c.base_mhz) : ""],
-      ["Fréquence max", c.max_mhz ? fmtMHz(c.max_mhz) : ""],
-      ["Horloge bus", c.bus_mhz ? `${c.bus_mhz} MHz` : ""],
-      ["Processeurs / NUMA", `${c.packages} / ${c.numa}`],
+      [D.t("specVendor"), c.vendor],
+      [D.t("specId"), c.identifier.replace(/^AMD64 |^Intel64 /, "")],
+      [D.t("specSocket"), c.socket],
+      [D.t("specCores"), `${c.cores} / ${c.threads}`],
+      [D.t("specBase"), c.base_mhz ? fmtMHz(c.base_mhz) : ""],
+      [D.t("specMax"), c.max_mhz ? fmtMHz(c.max_mhz) : ""],
+      [D.t("specBus"), c.bus_mhz ? `${c.bus_mhz} MHz` : ""],
+      [D.t("specNuma"), `${c.packages} / ${c.numa}`],
     ]);
     D.specList($("cpuCaches"), c.caches.map((k) => [k.name, k.label]));
     $("cpuFeatures").innerHTML = c.features
-      .map((f) => `<span class="feat${f.on ? " on" : ""}" title="${f.on ? "Pris en charge" : "Non pris en charge / désactivé"}">${esc(f.name)}</span>`)
+      .map((f) => `<span class="feat${f.on ? " on" : ""}" title="${f.on ? D.t("featOn") : D.t("featOff")}">${esc(f.name)}</span>`)
       .join("");
     const b = res.board || {};
     const bios = res.bios || {};
     D.specList($("cpuBoard"), [
-      ["Carte mère", b.product],
-      ["Fabricant", b.manufacturer],
-      ["BIOS", [bios.vendor, bios.version].filter(Boolean).join(" · ")],
-      ["Date BIOS", bios.date],
+      [D.t("specBoard"), b.product],
+      [D.t("specMaker"), b.manufacturer],
+      [D.t("specBios"), [bios.vendor, bios.version].filter(Boolean).join(" · ")],
+      [D.t("specBiosDate"), bios.date],
     ]);
     buildCores();
   }
@@ -78,7 +80,7 @@
       .sort((a, b) => a[0] - b[0])
       .map(([core, g]) =>
         `<div class="core-group${g.kind ? ` kind-${g.kind.toLowerCase()}` : ""}">` +
-        `<div class="core-head">Cœur ${core}${g.kind ? ` <em>${g.kind}</em>` : ""}</div>` +
+        `<div class="core-head">${esc(D.t("coreHead", { n: core }))}${g.kind ? ` <em>${g.kind}</em>` : ""}</div>` +
         `<div class="core-threads">${g.ids.sort((a, b) => a - b).map((id) =>
           `<div class="core" data-id="${id}"><div class="core-fill"></div><b>—</b><span>CPU ${id}</span><small></small></div>`
         ).join("")}</div></div>`
@@ -87,7 +89,9 @@
     coreEls = new Map([...grid.querySelectorAll(".core")].map((el) => [Number(el.dataset.id), el]));
     layoutCores();
     const c = info.cpu;
-    $("cpuCoresMeta").textContent = c.hybrid ? `${c.p_cores} performance · ${c.e_cores} efficacité` : `${c.threads} threads logiques`;
+    $("cpuCoresMeta").textContent = c.hybrid
+      ? D.t("coreMetaHybrid", { p: c.p_cores, e: c.e_cores })
+      : D.t("coreMeta", { n: c.threads });
   }
 
   /** Even rows: the widest divisor of the core-group count that fits at ≥ MIN_GROUP_PX per group. */
@@ -123,12 +127,12 @@
 
   function killButton(p) {
     if (p.protected) {
-      return '<button type="button" class="cx-kill" disabled title="Processus système ou Dashboard : protégé">Terminer</button>';
+      return `<button type="button" class="cx-kill" disabled title="${esc(D.t("killProtected"))}">${esc(D.t("kill"))}</button>`;
     }
     const armed = armedPid === p.pid;
     return (
       `<button type="button" class="cx-kill${armed ? " is-armed" : ""}" data-pid="${p.pid}" data-name="${esc(p.name)}"` +
-      ` title="Terminer ${esc(p.name)} (PID ${p.pid}) — les données non enregistrées seront perdues">${armed ? "Confirmer ?" : "Terminer"}</button>`
+      ` title="${esc(D.t("killTitle", { name: p.name, pid: p.pid }))}">${esc(armed ? D.t("confirm") : D.t("kill"))}</button>`
     );
   }
 
@@ -158,11 +162,11 @@
     btn.disabled = true;
     const res = await D.api().kill_process(pid, btn.dataset.name);
     if (res && res.ok) {
-      D.toast(`${btn.dataset.name} (PID ${pid}) terminé`, "remove");
+      D.toast(D.t("killed", { name: btn.dataset.name, pid }), "remove");
       lastProcs = lastProcs.filter((p) => p.pid !== pid);
       renderProcs(lastProcs);
     } else {
-      D.toast(`Impossible de terminer : ${res?.error || "erreur"}`, "remove");
+      D.toast(D.t("killFail", { err: res?.error || D.t("err") }), "remove");
       btn.disabled = false;
     }
   }
@@ -175,14 +179,14 @@
   function ensureKpis() {
     if (setKpi) return;
     setKpi = D.kpiTiles($("cpuKpis"), [
-      { id: "procs", label: "Processus", color: "#7c6cff" },
-      { id: "threads", label: "Threads", color: "#3fb8ff" },
-      { id: "handles", label: "Descripteurs", color: "#2fd6b5" },
-      { id: "ctx", label: "Commutations/s", color: "#f0b446" },
-      { id: "intr", label: "Interruptions/s", color: "#ff6e3c" },
-      { id: "sys", label: "En exécution", color: "#b06bff" },
-      { id: "power", label: "Puissance (package)", color: "#ff2d55" },
-      { id: "vcore", label: "Tension cœur", color: "#6a9bb8" },
+      { id: "procs", i18n: "kpiProc", color: "#7c6cff" },
+      { id: "threads", i18n: "kpiThreads", color: "#3fb8ff" },
+      { id: "handles", i18n: "kpiHandles", color: "#2fd6b5" },
+      { id: "ctx", i18n: "kpiCtx", color: "#f0b446" },
+      { id: "intr", i18n: "kpiIntr", color: "#ff6e3c" },
+      { id: "sys", i18n: "kpiSys", color: "#b06bff" },
+      { id: "power", i18n: "kpiPkg", color: "#ff2d55" },
+      { id: "vcore", i18n: "kpiVcore", color: "#6a9bb8" },
     ]);
   }
 
@@ -213,12 +217,12 @@
     ensureKpis();
     const g = $("cpuGauge");
     D.setSegments(g, c.usage / 100);
-    D.setReadout(g, Math.round(c.usage), "%", `noyau ${fmtPct(Math.min(c.kernel, c.usage))}`);
+    D.setReadout(g, Math.round(c.usage), "%", D.t("kernelOf", { n: fmtPct(Math.min(c.kernel, c.usage)) }));
     const fg = $("cpuFreqGauge");
     const top = maxMhz(c);
     D.setSegments(fg, c.mhz / top);
-    const ghz = (c.mhz / 1000).toFixed(2).replace(".", ",");
-    D.setReadout(fg, ghz, "GHz", `base ${fmtMHz(info?.cpu.base_mhz || c.nominal_mhz)}`);
+    const ghz = D.numFixed(c.mhz / 1000, 2);
+    D.setReadout(fg, ghz, "GHz", D.t("baseOf", { n: fmtMHz(info?.cpu.base_mhz || c.nominal_mhz) }));
     D.drawChart($("cpuChart"), [
       { data: hist.total, color: cssVar("--cpu-c") },
       { data: hist.kernel, color: cssVar("--cpu-k") },
@@ -231,7 +235,7 @@
     setKpi("intr", fmtNum(c.intr));
     setKpi("sys", fmtNum(c.syscalls));
     const s = res.sensors?.cpu || {};
-    setKpi("power", s.power != null ? `${s.power.toFixed(1).replace(".", ",")} W` : "—");
+    setKpi("power", s.power != null ? `${D.numFixed(s.power, 1)} W` : "—");
     setKpi("vcore", D.fmtVolt(s.vcore));
     renderTemp(res);
     const coreTemps = new Map((res.sensors?.cpu?.cores || []).map((k) => [k.n, k.temp]));
@@ -263,6 +267,11 @@
     if (!visible) return;
     layoutCores();
     if (last) render(last);
+  });
+  document.addEventListener("dash:lang", () => {
+    if (info) setInfo(info);
+    if (lastProcs.length) renderProcs(lastProcs);
+    if (visible && last) render(last);
   });
   D.cpu = { setInfo, update, setVisible };
 })();

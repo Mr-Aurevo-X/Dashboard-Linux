@@ -2,4 +2,4 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # Author: Mr-Aurevo-X | https://github.com/Mr-Aurevo-X
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"

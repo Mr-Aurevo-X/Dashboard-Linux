@@ -8,13 +8,15 @@
 
   const { $, api, fmtBytes, fmtNum, colorAt, gaugeMarkup, setSegments, setReadout, toast } = window.Dash;
 
-  const KIND_LABEL = {
-    fixed: "Interne",
-    removable: "Amovible",
-    network: "Réseau",
-    optical: "Optique",
-    ram: "RAM",
+  const t = (key, vars) => window.Dash.t(key, vars);
+  const KIND_KEY = {
+    fixed: "kindFixed",
+    removable: "kindRemovable",
+    network: "kindNetwork",
+    optical: "kindOptical",
+    ram: "kindRam",
   };
+  const kindLabel = (kind) => (KIND_KEY[kind] ? t(KIND_KEY[kind]) : t("kindVolume"));
   const PREF_KEY = "dashboard.refreshMs";
   const IO_MS = 1000;
   const IO_ACTIVE = 32 * 1024;
@@ -31,8 +33,8 @@
   function ioMarkup() {
     return (
       '<div class="io">' +
-      '<span class="io-r"><i aria-hidden="true"></i>Lect. <b>0 o/s</b></span>' +
-      '<span class="io-w"><i aria-hidden="true"></i>Écr. <b>0 o/s</b></span>' +
+      `<span class="io-r"><i aria-hidden="true"></i><span data-i18n="readShort">${t("readShort")}</span> <b>0 o/s</b></span>` +
+      `<span class="io-w"><i aria-hidden="true"></i><span data-i18n="writeShort">${t("writeShort")}</span> <b>0 o/s</b></span>` +
       "</div>"
     );
   }
@@ -53,7 +55,7 @@
     const warn = t.warning ? Math.min(TEMP_WARN, t.warning - 10) : TEMP_WARN;
     el.className = `temp ${t.celsius >= crit ? "lvl-crit" : t.celsius >= warn ? "lvl-warn" : "lvl-ok"}`;
     el.textContent = `${t.celsius} °C`;
-    el.title = t.warning ? `Alerte constructeur : ${t.warning} °C` : "Température SMART";
+    el.title = t.warning ? window.Dash.t("smartWarn", { n: t.warning }) : window.Dash.t("smartTemp");
   }
 
   function setGauge(el, percent, sub) {
@@ -67,7 +69,7 @@
     el.type = "button";
     el.className = "drive";
     el.dataset.letter = d.letter;
-    el.title = `Ouvrir ${d.root}`;
+    el.title = t("openDrive", { root: d.root });
     el.innerHTML =
       '<div class="drive-head">' +
       '<span class="drive-letter"></span>' +
@@ -77,13 +79,12 @@
       `<div class="gauge">${gaugeMarkup()}</div>` +
       ioMarkup() +
       '<dl class="stats">' +
-      '<div><dt>Utilisé</dt><dd data-k="used"></dd></div>' +
-      '<div><dt>Libre</dt><dd data-k="free"></dd></div>' +
-      '<div><dt>Total</dt><dd data-k="total"></dd></div>' +
+      `<div><dt data-i18n="used">${t("used")}</dt><dd data-k="used"></dd></div>` +
+      `<div><dt data-i18n="free">${t("free")}</dt><dd data-k="free"></dd></div>` +
+      `<div><dt data-i18n="total">${t("total")}</dt><dd data-k="total"></dd></div>` +
       "</dl>" +
       '<div class="drive-health" hidden><span class="health-badge"></span><span class="health-detail"></span></div>';
-    // Linux: mount points instead of drive letters; the badge keeps one glyph.
-    el.querySelector(".drive-letter").textContent = d.root === "/" ? "/" : d.short.charAt(0).toUpperCase();
+    el.querySelector(".drive-letter").textContent = d.root === "/" ? "/" : String(d.short || d.letter || "?").charAt(0).toUpperCase();
     el.addEventListener("click", () => {
       const a = api();
       if (a) a.open_drive(d.letter);
@@ -91,16 +92,16 @@
     return el;
   }
 
-  const HEALTH_LABEL = { good: "Bon", warn: "Attention", crit: "Critique" };
+  const HEALTH_KEY = { good: "healthGood", warn: "healthWarn", crit: "healthCrit" };
 
   /** SMART summary: remaining life, bytes written and hours; HDD adds reallocated / pending sectors. */
   function healthText(h, media) {
     const parts = [];
-    if (h.life != null) parts.push(`vie ${h.life} %`);
-    if (h.written) parts.push(`${fmtBytes(h.written)} écrits`);
+    if (h.life != null) parts.push(t("life", { n: h.life }));
+    if (h.written) parts.push(t("written", { n: fmtBytes(h.written) }));
     if (h.hours) parts.push(`${fmtNum(h.hours)} h`);
-    if (media === "HDD" && h.reallocated != null) parts.push(`${fmtNum(h.reallocated)} réalloué${h.reallocated > 1 ? "s" : ""}`);
-    if (media === "HDD" && h.pending) parts.push(`${fmtNum(h.pending)} en attente`);
+    if (media === "HDD" && h.reallocated != null) parts.push(t("realloc", { n: fmtNum(h.reallocated) }));
+    if (media === "HDD" && h.pending) parts.push(t("pending", { n: fmtNum(h.pending) }));
     return parts.join(" · ");
   }
 
@@ -110,24 +111,24 @@
     if (!h) return;
     const badge = row.querySelector(".health-badge");
     badge.className = `health-badge lvl-${h.level}`;
-    badge.textContent = HEALTH_LABEL[h.level] || "";
+    badge.textContent = HEALTH_KEY[h.level] ? t(HEALTH_KEY[h.level]) : "";
     row.querySelector(".health-detail").textContent = healthText(h, media);
-    row.title = "Santé SMART du disque : vie restante, volume écrit, heures de fonctionnement";
+    row.title = t("smartTitle");
   }
 
   function updateCard(el, d) {
-    const name = d.label || (d.root === "/" ? "Système" : d.short) || KIND_LABEL[d.kind] || "Volume";
+    const name = d.label || (d.kind === "fixed" ? t("localDisk") : kindLabel(d.kind));
     el.querySelector(".drive-name strong").textContent = name;
     const sub = el.querySelector(".drive-name span");
-    const rpm = d.rpm ? `${fmtNum(d.rpm)} tr/min` : "";
+    const rpm = d.rpm ? `${fmtNum(d.rpm)} ${t("rpm")}` : "";
     sub.textContent = [d.fs, d.model, rpm].filter(Boolean).join(" · ") || "—";
-    sub.title = sub.textContent + (rpm ? " (vitesse de rotation nominale)" : "");
+    sub.title = sub.textContent + (rpm ? ` (${t("nominalRpm")})` : "");
     const chip = el.querySelector(".chip");
     chip.className = `chip ${d.kind} bus-${(d.bus || "").toLowerCase()}${d.media ? ` media-${d.media.toLowerCase()}` : ""}`;
     const media = d.media && d.bus !== "NVMe" ? d.media : "";
-    chip.textContent = [d.bus || KIND_LABEL[d.kind] || d.kind, media].filter(Boolean).join(" · ");
+    chip.textContent = [d.bus || kindLabel(d.kind), media].filter(Boolean).join(" · ");
     el.style.setProperty("--lvl", colorAt(d.percent / 100));
-    setGauge(el.querySelector(".gauge"), d.percent, `${fmtBytes(d.free)} libres`);
+    setGauge(el.querySelector(".gauge"), d.percent, t("freeSpace", { n: fmtBytes(d.free) }));
     setTemp(el.querySelector(".temp"), d.temp);
     el.querySelector('[data-k="used"]').textContent = fmtBytes(d.used);
     el.querySelector('[data-k="free"]').textContent = fmtBytes(d.free);
@@ -135,7 +136,18 @@
     setHealth(el, d.health, d.media);
   }
 
-  function render(list) {
+  let lastList = null;
+  let lastAdmin = null;
+
+  function render(list, admin) {
+    lastList = list;
+    lastAdmin = admin;
+    const note = $("storageAdmin");
+    if (note) {
+      const standard = admin === false;
+      note.hidden = !standard;
+      note.textContent = standard ? t("standardSmart") : "";
+    }
     const seen = new Set();
     list.forEach((d, idx) => {
       const key = `${d.letter}:${d.serial}`;
@@ -147,7 +159,7 @@
         if (!firstLoad) {
           el.classList.add("is-new");
           setTimeout(() => el.classList.remove("is-new"), 2500);
-          toast(`${d.root} ${d.label || KIND_LABEL[d.kind] || ""} monté`, "add");
+          toast(t("plugged", { name: `${d.letter}: ${d.label || kindLabel(d.kind)}` }), "add");
         }
       }
       if (grid.children[idx] !== el) grid.insertBefore(el, grid.children[idx] || null);
@@ -157,7 +169,7 @@
     for (const [key, el] of cards) {
       if (seen.has(key)) continue;
       cards.delete(key);
-      toast(`${el.dataset.letter} démonté`, "remove");
+      toast(t("removed", { letter: el.dataset.letter }), "remove");
       el.classList.add("is-leaving");
       setTimeout(() => el.remove(), 380);
     }
@@ -165,14 +177,14 @@
     const total = list.reduce((a, d) => a + d.total, 0);
     const free = list.reduce((a, d) => a + d.free, 0);
     const used = total - free;
-    setGauge($("totalGauge"), total ? (used * 100) / total : 0, `${fmtBytes(free)} libres`);
+    setGauge($("totalGauge"), total ? (used * 100) / total : 0, t("freeSpace", { n: fmtBytes(free) }));
     $("totUsed").textContent = fmtBytes(used);
     $("totFree").textContent = fmtBytes(free);
     $("totSize").textContent = fmtBytes(total);
     $("totCount").textContent = String(list.length);
     $("empty").hidden = list.length > 0;
     $("storageMeta").textContent =
-      `${list.length} volume${list.length > 1 ? "s" : ""} · mis à jour ${new Date().toLocaleTimeString("fr-BE")}`;
+      t("volumesMeta", { n: list.length, time: new Date().toLocaleTimeString(window.DashI18n ? window.DashI18n.locale() : "fr-FR") });
     firstLoad = false;
   }
 
@@ -183,7 +195,7 @@
     try {
       const res = await a.list_drives();
       $("liveBadge").classList.toggle("is-off", !res.ok);
-      if (res.ok) render(res.drives || []);
+      if (res.ok) render(res.drives || [], res.admin);
     } catch (_) {
       $("liveBadge").classList.add("is-off");
     } finally {
@@ -228,5 +240,8 @@
     schedule();
   }
 
+  document.addEventListener("dash:lang", () => {
+    if (lastList) render(lastList, lastAdmin);
+  });
   window.Dash.storage = { boot };
 })();

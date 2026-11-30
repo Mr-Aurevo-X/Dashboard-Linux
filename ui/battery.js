@@ -10,7 +10,8 @@
   const { $, fmtNum, fmtDuration, cssVar } = D;
 
   const HISTORY = 60;
-  const STATE = { charging: "En charge", discharging: "Sur batterie", ac: "Sur secteur", idle: "Inactif" };
+  const STATE_KEY = { charging: "batCharging", discharging: "batDischarging", ac: "batAc", idle: "batIdle" };
+  const stateLabel = (s) => (STATE_KEY[s] ? D.t(STATE_KEY[s]) : "");
   const hist = { charge: [] };
   let visible = false;
   let last = null;
@@ -18,8 +19,8 @@
 
   for (const id of ["batGauge", "batHealthGauge"]) $(id).innerHTML = D.gaugeMarkup();
 
-  const fmtPower = (mw) => (mw ? `${mw > 0 ? "+" : ""}${(mw / 1000).toFixed(1).replace(".", ",")} W` : "—");
-  const fmtWh = (mwh) => (mwh ? `${(mwh / 1000).toFixed(1).replace(".", ",")} Wh` : "—");
+  const fmtPower = (mw) => (mw ? `${mw > 0 ? "+" : ""}${D.numFixed(mw / 1000, 1)} W` : "—");
+  const fmtWh = (mwh) => (mwh ? `${D.numFixed(mwh / 1000, 1)} Wh` : "—");
 
   function tabButton() {
     return document.querySelector('.mode-tab[data-tab="battery"]');
@@ -28,12 +29,12 @@
   function ensureKpis() {
     if (setKpi) return;
     setKpi = D.kpiTiles($("batKpis"), [
-      { id: "power", label: "Puissance", color: "#f0b446" },
-      { id: "time", label: "Autonomie", color: "#2fd6b5" },
-      { id: "volt", label: "Tension", color: "#3fb8ff" },
-      { id: "cycles", label: "Cycles", color: "#b06bff" },
-      { id: "capacity", label: "Capacité", color: "#7c6cff" },
-      { id: "chem", label: "Technologie", color: "#ff6e3c" },
+      { id: "power", i18n: "kpiPower", color: "#f0b446" },
+      { id: "time", i18n: "kpiTime", color: "#2fd6b5" },
+      { id: "volt", i18n: "kpiVolt", color: "#3fb8ff" },
+      { id: "cycles", i18n: "kpiCycles", color: "#b06bff" },
+      { id: "capacity", i18n: "kpiCapacity", color: "#7c6cff" },
+      { id: "chem", i18n: "kpiChem", color: "#ff6e3c" },
     ]);
   }
 
@@ -51,7 +52,7 @@
     hist.charge.push(b.percent ?? 0);
     if (hist.charge.length > HISTORY) hist.charge.shift();
     $("batSideCharge").textContent = b.percent != null ? `${b.percent} %` : "—";
-    $("batSideState").textContent = STATE[b.state] || "—";
+    $("batSideState").textContent = stateLabel(b.state) || "—";
     $("batSidePower").textContent = fmtPower(b.rate_mw);
     $("batSideTime").textContent = b.remaining_s ? fmtDuration(b.remaining_s) : "—";
     if (visible) render(b);
@@ -59,7 +60,7 @@
 
   function render(b) {
     ensureKpis();
-    $("batMeta").textContent = [STATE[b.state], b.chemistry].filter(Boolean).join(" · ");
+    $("batMeta").textContent = [stateLabel(b.state), b.chemistry].filter(Boolean).join(" · ");
     const g = $("batGauge");
     D.setSegments(g, (b.percent ?? 0) / 100);
     D.setReadout(g, b.percent ?? "—", "%", fmtPower(b.rate_mw));
@@ -70,7 +71,7 @@
     D.drawChart($("batChart"), [{ data: hist.charge, color: cssVar("--bat-c") }], { history: HISTORY });
     setKpi("power", fmtPower(b.rate_mw));
     setKpi("time", b.remaining_s ? fmtDuration(b.remaining_s) : "—");
-    setKpi("volt", b.voltage_mv ? `${(b.voltage_mv / 1000).toFixed(2).replace(".", ",")} V` : "—");
+    setKpi("volt", b.voltage_mv ? `${D.numFixed(b.voltage_mv / 1000, 2)} V` : "—");
     setKpi("cycles", b.cycles != null ? fmtNum(b.cycles) : "—");
     setKpi("capacity", b.full_mwh ? `${fmtWh(b.full_mwh)} / ${fmtWh(b.design_mwh)}` : "—");
     setKpi("chem", b.chemistry || "—");
@@ -82,5 +83,11 @@
   }
 
   window.addEventListener("resize", () => visible && last && render(last));
+  document.addEventListener("dash:lang", () => {
+    if (last) {
+      $("batSideState").textContent = stateLabel(last.state) || "—";
+      if (visible) render(last);
+    }
+  });
   D.battery = { update, setVisible };
 })();

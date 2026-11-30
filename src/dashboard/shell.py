@@ -23,11 +23,15 @@ from gi.repository import Gdk, Gio, GLib, Gtk, WebKit  # noqa: E402
 
 from dashboard import agent  # noqa: E402
 from dashboard.api import Api  # noqa: E402
+from dashboard import about_info, prefs, release_notice  # noqa: E402
 from dashboard.paths import APP_ID, ui_dir, user_dir  # noqa: E402
 
 _LOCAL_METHODS = (
     "import_blacklist", "window_minimize", "window_toggle_maximize", "window_close",
     "window_start_drag", "window_start_resize", "get_window_bounds", "set_window_bounds",
+    "get_update_check_pref", "set_update_check_pref", "get_suite_language", "set_suite_language",
+    "check_latest_release", "open_release_page", "get_about_local_paths", "get_legal_document",
+    "open_support_url", "list_crypto_donations", "copy_crypto_address", "copy_repo_url", "copy_about_path",
 )
 _AGENT_METHODS = tuple(sorted(Api.METHODS - {"import_blacklist_text"}))
 _EDGES = {
@@ -328,6 +332,66 @@ class DashboardWindow(Gtk.ApplicationWindow):
     def _toplevel(self) -> Gdk.Toplevel | None:
         surface = self.get_surface()
         return surface if isinstance(surface, Gdk.Toplevel) else None
+
+    def _copy_text(self, text: str) -> None:
+        self.get_display().get_clipboard().set(text)
+
+    def _open_https(self, url: str) -> None:
+        Gtk.UriLauncher.new(url).launch(self, None, None, None)
+
+    def _local_get_update_check_pref(self, _req_id: int) -> dict:
+        return release_notice.pref_view()
+
+    def _local_set_update_check_pref(self, _req_id: int, enabled: bool = True) -> dict:
+        return release_notice.set_pref(bool(enabled))
+
+    def _local_get_suite_language(self, _req_id: int) -> dict:
+        return {"ok": True, "language": prefs.language()}
+
+    def _local_set_suite_language(self, _req_id: int, language: str = "fr") -> dict:
+        return prefs.set_language(language)
+
+    def _local_check_latest_release(self, _req_id: int) -> dict:
+        return release_notice.check_latest()
+
+    def _local_open_release_page(self, _req_id: int, url: str = "") -> dict:
+        result = release_notice.validate_release_url(url)
+        if result.get("ok"):
+            self._open_https(result["url"])
+        return result
+
+    def _local_get_about_local_paths(self, _req_id: int) -> dict:
+        return about_info.local_paths()
+
+    def _local_get_legal_document(self, _req_id: int, name: str = "", lang: str = "") -> dict:
+        return about_info.legal_document(name, lang)
+
+    def _local_open_support_url(self, _req_id: int, kind: str = "") -> dict:
+        result = about_info.validate_support_url(kind)
+        if result.get("ok"):
+            self._open_https(result["url"])
+        return result
+
+    def _local_list_crypto_donations(self, _req_id: int) -> dict:
+        return about_info.list_donations()
+
+    def _local_copy_crypto_address(self, _req_id: int, asset_id: str = "") -> dict:
+        result = about_info.donation_address(asset_id)
+        if result.get("ok"):
+            self._copy_text(result["address"])
+        return result
+
+    def _local_copy_repo_url(self, _req_id: int) -> dict:
+        result = about_info.repo_url()
+        if result.get("ok"):
+            self._copy_text(result["url"])
+        return result
+
+    def _local_copy_about_path(self, _req_id: int, path_id: str = "") -> dict:
+        result = about_info.about_path(path_id)
+        if result.get("ok"):
+            self._copy_text(result["path"])
+        return result
 
     def _local_window_minimize(self, _req_id: int) -> dict:
         self.minimize()

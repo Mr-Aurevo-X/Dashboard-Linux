@@ -148,8 +148,61 @@ svg.brand-mark {
   opacity: 0.85;
 }
 
+.sidebar-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sidebar-foot .btn {
+  align-self: stretch;
+  margin: 0 8px;
+}
+
+.sidebar-foot .hub-lang-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  margin: 0 8px;
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--border, rgba(255, 255, 255, 0.12)) 85%, transparent);
+  background: color-mix(in srgb, var(--surface, #14141c) 55%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 6%, transparent);
+}
+
+.sidebar-foot .hub-lang-seg {
+  appearance: none;
+  margin: 0;
+  padding: 0.38rem 0.35rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted, rgba(255, 255, 255, 0.55));
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sidebar-foot .hub-lang-seg.is-active {
+  color: #fff;
+  border-color: color-mix(in srgb, var(--accent, #e03545) 55%, transparent);
+  background: color-mix(in srgb, var(--accent, #e03545) 22%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent, #e03545) 42%, transparent);
+}
+
+.sidebar-foot .hub-lang-seg:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent, #e03545) 65%, transparent);
+  outline-offset: 1px;
+}
+
 .copyright {
-  margin: auto 8px 0;
+  margin: 0 8px;
   padding-top: 10px;
   border-top: 1px solid var(--border);
   color: var(--muted);
