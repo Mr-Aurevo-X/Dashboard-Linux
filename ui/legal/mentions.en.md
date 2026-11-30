@@ -1,12 +1,15 @@
-# Notice — Dashboard
+Legal notice — Dashboard
+Product: Dashboard
+Publisher: Mr-Aurevo-X
+Copyright © 2026 Mr-Aurevo-X. All rights reserved.
 
-Publisher: Mr-Aurevo-X.
+Dashboard is a local Linux system board: processor, graphics card, memory, fans, storage, battery, network, and connections. It is not the PC Command launcher and it is not a hub. The interface is the same family as Windows Dashboard.
 
-Application: Dashboard, Flatpak id `io.github.mraurevox.Dashboard`.
+The window may display “© 2026 Mr-Aurevo-X”. Terms, privacy, and third-party notices live in About.
 
-Code: https://github.com/Mr-Aurevo-X/Dashboard-Linux
-Flatpak releases: https://github.com/Mr-Aurevo-X/Dashboard-Linux-Releases
+Contact: GitHub organization Mr-Aurevo-X
+Releases: https://github.com/Mr-Aurevo-X/Dashboard-Linux-Releases (Dashboard.flatpak), hosted by GitHub (Microsoft).
 
-Interface: Void Glow, local HTML/JS files. Engine: WebKitGTK 6. Collection: host Python when it is available.
+The software is free for non-commercial use (LICENSE), with no automatic download and no commitment to future versions.
 
-This is not a Flathub application. The package is installed from the GitHub release.
+Optional support: Discord (opens the browser) · crypto tips (the address is copied locally).
