@@ -9,7 +9,7 @@ Pas de batterie (poste fixe).
 | Étape | Résultat |
 | --- | --- |
 | `./build-flatpak.sh bundle` sur `master` (GNOME 49) | OK : paquet `Dashboard.flatpak` de 6,4 Mo, installé en 0.8.0. Flatpak signale que **GNOME 49 est en fin de vie depuis le 18/10/2026**. |
-| `./build-flatpak.sh bundle` sur cette branche (GNOME 51) | voir la section 7 |
+| `./build-flatpak.sh bundle` sur cette branche (GNOME 51) | OK (`EXIT 0`) : paquet de 6,5 Mo installé par `flatpak install --user --reinstall Dashboard.flatpak` (runtime `org.gnome.Platform/x86_64/51`). Les licences sont présentes dans `/app/share/licenses/…`. La sonde UI passe les 8 onglets, À propos, les 8 documents légaux et FR/EN, sans erreur JS ; la source GPU affichée est NVML. Le raccourci de bureau lance l'app en mode agent hôte. |
 | `./Lancer.sh` | Sur CachyOS, WebKitGTK 6 n'est pas installé côté hôte, donc le script passe par le runtime Flatpak (mode développeur). |
 | `tests/ui_probe.py` dans le Flatpak installé | Les 8 onglets, la boîte À propos, les 8 documents légaux et la bascule FR/EN fonctionnent, **sans aucune erreur JS**. |
 
