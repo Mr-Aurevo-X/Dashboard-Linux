@@ -1,26 +1,25 @@
 Politique de confidentialité — Dashboard
-Éditeur : Mr-Aurevo-X · Produit : Dashboard
-Copyright © 2026 Mr-Aurevo-X. Tous droits réservés.
+Éditeur : Mr-Aurevo-X · Produit : Dashboard (Linux)
+Copyright (C) 2026 Mr-Aurevo-X
 
 1. Collecte par l’éditeur : aucune
-Mr-Aurevo-X ne collecte pas de données personnelles sur ses serveurs. Pas de compte, pas d’analytique, pas de télémétrie de plantage, pas d’envoi d’usage en arrière-plan.
+Mr-Aurevo-X n’a aucun serveur pour Dashboard et ne collecte aucune donnée personnelle. Pas de compte, pas d’analytique, pas de rapport de plantage, pas d’envoi d’usage. Les droits qui supposent un fichier chez l’éditeur ne s’appliquent pas : il n’y en a pas.
 
-Sans fichier côté éditeur, les droits d’accès ou d’effacement qui supposent un traitement chez Mr-Aurevo-X ne s’appliquent pas. Vous pouvez désinstaller Dashboard et supprimer les dossiers indiqués dans À propos.
+2. Ce qui reste sur l’ordinateur
+Tout s’exécute en local (Python, GTK 4, WebKitGTK). Les compteurs, les capteurs, les compteurs d’octets par socket lus dans le noyau (sans capture de paquets) et les recherches GeoLite2 (pays, ASN) ne quittent jamais l’ordinateur. L’onglet Connexions ne lit les tables de sockets que pendant qu’il est ouvert, et rien n’en est enregistré.
 
-2. Ce qui reste sur la machine
-L’exécution est locale (Python, GTK4, WebKitGTK). Les compteurs, les débits lus par le noyau et les bases GeoLite2 (pays, ASN) ne quittent pas la machine. La lecture des connexions ne démarre qu’avec l’onglet Connexions et rien n’est enregistré depuis elle.
+Enregistré sur le disque, dans le dossier de données de Dashboard : ~/.var/app/io.github.mraurevox.Dashboard/data/dashboard sous Flatpak, ~/.local/share/dashboard lancé depuis les sources.
+- settings.json : langue et case de vérification des mises à jour. Il n’appartient qu’à Dashboard.
+- blacklist.txt : la liste noire d’IP importée, s’il y en a une.
+- webkit/ : fichiers de travail du moteur de la fenêtre et réglages d’affichage (onglet, seuil, option noms d’hôtes, noms de ventilateurs, mode PRIVÉ).
+Pour tout effacer : flatpak uninstall --delete-data io.github.mraurevox.Dashboard, ou supprimer ce dossier.
 
-Données Dashboard : ~/.local/share/dashboard, ou, sous Flatpak, le dossier de données de io.github.mraurevox.Dashboard (liste noire, settings.json). settings.json contient la langue et la case de vérif des mises à jour. Il n’est pas partagé avec les apps Windows. La fenêtre garde aussi quelques réglages locaux (onglet, seuil, noms de ventilateurs).
+3. Connexions réseau
+- « Vérifier les mises à jour » (décochée par défaut) : si vous la cochez, une requête HTTPS vers api.github.com au démarrage pour la dernière release de https://github.com/Mr-Aurevo-X/Dashboard-Linux-Releases. GitHub (Microsoft) reçoit votre adresse IP et le nom de l’app. Rien n’est téléchargé. Décochée : aucune requête.
+- Onglet Connexions, option noms d’hôtes (activée par défaut, désactivable) : recherches DNS inverses des IP distantes via le résolveur du système.
+- Au clic seulement : la page de release (github.com) et Discord (discord.com) s’ouvrent dans votre navigateur. Les dons crypto copient seulement une adresse dans le presse-papiers.
+- Les bases GeoLite2 sont livrées avec l’application. Dashboard ne contacte jamais MaxMind.
 
-3. Réseau (ce n’est pas de la télémétrie éditeur)
-- Case « Vérifier les mises à jour » (décochée par défaut) cochée par vous : une lecture de la dernière release https://github.com/Mr-Aurevo-X/Dashboard-Linux-Releases au démarrage. Pas de téléchargement. Case décochée : cet appel n’a pas lieu. La case est propre à Dashboard sur cette machine.
-- Onglet Connexions, option noms d’hôtes : le résolveur DNS du système. La question part vers le DNS que le système utilise, pas vers un serveur Mr-Aurevo-X.
-- Les bases GeoLite2 sont livrées avec l’application. Dashboard ne contacte pas MaxMind.
-- Discord : ouvre le site Discord. Dons crypto : copie de l’adresse dans le presse-papiers, sans navigation.
-
-4. Soutien
-Un clic Discord quitte l’app (politique de Discord). Les dons crypto restent une copie locale.
-
-5. Contact
-GitHub : https://github.com/Mr-Aurevo-X
+4. Contact
+GitHub : https://github.com/Mr-Aurevo-X/Dashboard-Linux (issues)
 Discord (facultatif) : https://discord.com/users/406891052516114442

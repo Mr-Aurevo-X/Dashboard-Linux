@@ -1,43 +1,41 @@
-# Terms of use — Dashboard
+# Terms of use — Dashboard Linux
 
 Publisher: Mr-Aurevo-X
-Product: Dashboard
-Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
-
-These terms apply to Dashboard for Linux. The `LICENSE` file (PolyForm Noncommercial 1.0.0) is the license, the same one as Windows Dashboard. This document adds rules of use. It is not a second license.
+Product: Dashboard (Linux, Flatpak `io.github.mraurevox.Dashboard`)
+Copyright (C) 2026 Mr-Aurevo-X
 
 ## 1. License
 
-Non-commercial use is free under `LICENSE`. Resale, paid wrapping, paid SaaS, or sublicensing requires a separate written agreement.
+Dashboard is free software under the GNU General Public License v3.0 or later (`LICENSE`). You may use, study, change and share it under that license. These terms describe how the official builds work; they add no restriction to the GPL.
 
-Official package: https://github.com/Mr-Aurevo-X/Dashboard-Linux-Releases (`Dashboard.flatpak`).
+Official builds: the Flatpak bundle `Dashboard.flatpak` on https://github.com/Mr-Aurevo-X/Dashboard-Linux-Releases. Linux releases are Flatpak only. Source code: https://github.com/Mr-Aurevo-X/Dashboard-Linux.
 
-Keep copyright notices and source headers. Do not remove About / legal text.
+Versions published before this change (0.7.0 and earlier) stay under the PolyForm Noncommercial License 1.0.0 they were released with.
 
-## 2. No updates guaranteed
+## 2. No warranty
 
-Dashboard is delivered as a standalone program. The publisher has no obligation to ship future versions, fixes, or maintenance. There is no automatic download or install. If the option is on (it is off by default), Dashboard may say at startup that a GitHub release is newer, with a link to that release page. You install a newer build yourself.
+THE SOFTWARE IS PROVIDED AS IS, WITHOUT WARRANTY OF ANY KIND (GPL sections 15 and 16).
 
-## 3. As is
+Dashboard reads hardware sensors from the Linux kernel (`/proc`, sysfs: hwmon, DRM, power_supply), from NVML for NVIDIA cards and from UDisks2 for SMART. Temperatures, fans, voltages and counters depend on your hardware and its drivers: they can be missing or wrong. A missing sensor is a missing reading, not a promised value. You run the program at your own risk. Dashboard never writes to sensors: it never changes fan speeds, clocks or voltages.
 
-THE SOFTWARE IS PROVIDED AS IS AND AS AVAILABLE, WITHOUT WARRANTY OF ANY KIND.
+## 3. No updates guaranteed
 
-You accept the risk of running it. Temperatures, fans, and counters depend on the hardware, the kernel, and the loaded modules. A missing sensor is a missing reading, not a promised value. Dashboard does not change fan speed.
+The publisher has no obligation to ship future versions, fixes or maintenance. Dashboard never downloads or installs anything by itself. If you turn the option on (it is off by default), it says at startup that a newer GitHub release exists and links to its page. You install a newer build yourself.
 
 ## 4. Local actions
 
-Ending a process requires a second click in the interface. Closing a TCP connection is not offered: it needs root (`ss -K`). Those actions stay on this machine. Readings that are missing (no motherboard module, CPU power reserved to root) are not invented.
+Ending a process takes a second click and sends it SIGTERM. It only works on your own processes, and system processes and Dashboard itself are refused. Closing a connection needs root on Linux, so that button stays disabled. These actions stay on this computer.
 
-The package is not on Flathub. You install it yourself from the release.
+To see every process, the Flatpak starts its sensor agent on the host (`flatpak-spawn --host`, permission `org.freedesktop.Flatpak`). The Flatpak sandbox therefore does not isolate Dashboard from your system. This is the same choice as other full system monitors.
 
 ## 5. Optional support
 
-Discord and crypto tips are voluntary. A tip does not buy a license, support, or an update. Discord leaves the app. A crypto address is copied, not opened in a browser.
+Discord and crypto donations are voluntary. A donation is not a license fee: it buys no support, no update and no right. Crypto transactions cannot be reversed, so there is no refund. Check the address and the network before you send anything.
 
-## 6. Releases repository
+## 6. Contributions
 
-The releases repository is a read-only distribution. No external contributions.
+Issues (bugs, ideas) are welcome on GitHub. Pull requests are not accepted. Security issues: private report, see `SECURITY.md`.
 
 ## 7. Governing law
 
-French law. Disputes: courts of the publisher’s domicile, subject to mandatory rules.
+Belgian law, subject to the mandatory rules of your country. Nothing in these terms limits the rights the GPL gives you.

@@ -41,7 +41,7 @@ Pas de batterie (poste fixe).
    - la commande d'installation pointait vers les releases du dépôt *source*, alors que le canal officiel est `Dashboard-Linux-Releases` (CGU, mentions, app) ;
    - la justification de `--share=network` oubliait la vérification GitHub.
 9. **metainfo** : ajout de `url type="homepage"`. `appstreamcli validate` passe maintenant.
-10. **Tests** : 27 → 49 (`tests/test_sensors.py`) :
+10. **Tests** : 27 → 51 (`tests/test_sensors.py`) :
     - hwmon et batterie sur un faux sysfs ;
     - lecture de vrais fichiers `/proc` ;
     - netlink `sock_diag` avec des messages synthétiques (IPv4 mappé, compteurs `tcp_info`) et avec un vrai socket LISTEN ;
@@ -53,6 +53,21 @@ Pas de batterie (poste fixe).
     - vérification GitHub en opt-in.
 
     `ui_probe.py` couvre aussi l'onglet Batterie, À propos, les documents légaux et la langue.
+
+## 2bis. Licence et fichiers légaux alignés sur le Dashboard Windows
+
+- `LICENSE` : texte complet de la GPL v3, identique octet pour octet à celui du dépôt `Dashboard` (sha256 `3972dc97…`).
+- Nouveaux fichiers, adaptés de la référence `Mr-Aurevo-X/Dashboard` à Linux, Flatpak et XDG :
+  - `NOTICE`, `PRIVACY.md`, `SECURITY.md`, `TERMS.md`, `THIRD_PARTY_NOTICES.md`, `TRADEMARK.md` ;
+  - `LICENSE.fr.md`, un résumé non officiel sur le modèle de Hub-Systeme.
+- `THIRD_PARTY_NOTICES.md` couvre GeoLite2 (MaxMind, EULA), les polices OFL et le runtime GNOME (Python, PyGObject, GTK, WebKitGTK).
+- `ui/legal/*.{fr,en}.md`, les documents affichés dans À propos (CGU, confidentialité, mentions, licences), sont réécrits en GPL. La vérification des mises à jour y est décrite comme opt-in, et les chemins de données comme XDG/Flatpak.
+- En-têtes SPDX passés à `GPL-3.0-or-later` dans tous les fichiers source (py, js, css, html). L'en-tête manquant de `ui/support-crypto.css` a été ajouté.
+- metainfo : `project_license` vaut maintenant `GPL-3.0-or-later`.
+- Ajout de `ui/fonts/OFL.txt` : la licence OFL des polices manquait, alors qu'elle doit accompagner les fichiers.
+- Le Flatpak installe `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md` et `TRADEMARK.md` dans `/app/share/licenses/io.github.mraurevox.Dashboard/`.
+- README entièrement en anglais, sur la structure du README Windows : accroche, badges, Features, installation Flatpak uniquement, Privacy, Build, License.
+- Test `LicenseConsistencyTests` : une seule licence dans LICENSE, le metainfo, les en-têtes et les documents ; les licences sont livrées dans le Flatpak.
 
 ## 3. Manifest Flatpak : permissions
 
@@ -87,17 +102,34 @@ App-id `io.github.mraurevox.Dashboard` : cohérent avec le manifest, le `.deskto
 ## 5. Cohérence
 
 - **Version** : 0.8.0 partout (`VERSION`, `__init__`, metainfo, README). Le manifest ne porte pas de version (normal).
-- **Licence** : PolyForm Noncommercial 1.0.0. `LICENSE`, en-têtes SPDX, metainfo (`LicenseRef-…`), README, CGU et notices sont cohérents. GitHub l'affiche comme « Other », ce qui est normal.
+- **Licence** : passage de PolyForm Noncommercial 1.0.0 à **GPL-3.0-or-later**, sur consigne de l'utilisateur, comme le Dashboard Windows (voir section 2bis). Les releases 0.7.0 et antérieures restent sous PolyForm ; c'est écrit dans NOTICE, TERMS, LICENSE.fr.md et le README.
 - **Dépôt `Dashboard-Linux-Releases`** (lu sans rien modifier) : **aucune release**, seulement un README. La vérification de mise à jour ne trouvera donc rien tant qu'aucune release n'y est publiée.
 - **Chemins de release** : tous sont Flatpak, aucun chemin non-Flatpak. Le seul script de release est `build-flatpak.sh` ; `Lancer.sh` sert uniquement au développement.
   - Mais **la release v0.7.0 est publiée dans le dépôt source `Dashboard-Linux`** (asset `Dashboard.flatpak`, marquée Latest), et non dans `Dashboard-Linux-Releases`. Son texte donne l'ancienne URL d'installation. → À ranger (voir section 6). Je ne l'ai pas modifiée.
 - CGU, confidentialité, mentions et notices sont présentes en FR et EN, et le Flatpak les sert (test).
 
+## 5bis. Réglages GitHub (lus, **rien modifié**)
+
+- Visibilité : **PRIVÉ**.
+- Description en français : « … Flatpak, 100 % local ». Celle du Dashboard Windows est en anglais.
+- Pas de topics, pas d'homepage. Le Dashboard Windows a des topics et `https://mr-aurevo-x.github.io`.
+- Licence détectée : « Other » ; elle passera à GPL-3.0 une fois le nouveau `LICENSE` sur `master`.
+- Branche par défaut : `master` (pas `main`).
+- **Signalement privé de vulnérabilités indisponible** : l'API répond 404, car la fonction n'existe que sur un dépôt public. Pourtant `SECURITY.md` y renvoie, comme sur Windows. C'est cohérent seulement une fois le dépôt public.
+- À faire par l'utilisateur, s'il le souhaite :
+  - passer la description en anglais (par exemple « Local system dashboard for Linux (Flatpak): CPU, GPU, RAM, fans, storage, battery, network and live connections. No telemetry. ») ;
+  - ajouter des topics (`dashboard`, `system-monitor`, `hardware-monitor`, `linux`, `flatpak`, `gtk4`, `webkitgtk`, `python`) et la homepage ;
+  - activer le signalement privé quand le dépôt sera public.
+
 ## 6. Reste à faire ou à décider (non corrigé)
+
+- **A. GPL et dépôt source privé : bloquant avant de publier un binaire GPL.** La GPL v3 (section 6) impose de fournir le code source correspondant à ceux qui reçoivent le Flatpak. Tant que `Dashboard-Linux` reste privé, chaque release dans `Dashboard-Linux-Releases` doit être accompagnée de son source (par exemple une archive `Dashboard-Linux-<version>-source.tar.gz` attachée à la release, ou une offre écrite), à moins que le dépôt source ne devienne public. C'est une décision de l'utilisateur.
+- **B. Droit applicable** : le Dashboard Windows est incohérent. `TERMS.md` à la racine dit « Belgian law », tandis que `ui/legal/terms.*.md` dit « droit français ». Ici, j'ai repris le fichier racine (droit belge) partout. À confirmer, puis à corriger côté Windows.
+- **C. GeoLite2 et DB-IP** : le Dashboard Windows est passé à DB-IP Lite (CC BY 4.0, sans contrainte de mise à jour à 30 jours). Ici, les bases GeoLite2 datent du 17/18 juillet 2026, soit environ 5 mois, ce qui dépasse le délai de 30 jours de l'EULA MaxMind. Passer à DB-IP Lite alignerait les deux apps : il faudrait télécharger les bases, adapter `mmdb.Geo` (noms de fichiers et champs) et mettre à jour les notices.
 
 1. **DNS inverse coché par défaut** (onglet Connexions) : faut-il le passer en opt-in comme la vérification GitHub ? C'est une décision produit.
 2. **Release v0.7.0 dans le dépôt source** : faut-il la déplacer ou la supprimer, et publier 0.8.0 (GNOME 51) dans `Dashboard-Linux-Releases` ? Une publication est hors du périmètre de cet audit.
-3. **`flatpak install --user https://…/Dashboard.flatpak`** : la page de manuel de Flatpak ne dit pas clairement si un bundle peut s'installer depuis une URL. Il faut le vérifier quand une release existera. Sinon, documenter `curl -LO` puis `flatpak install --user Dashboard.flatpak`, ou publier un `.flatpakref`/dépôt OSTree.
+3. **Installation par URL** : le README indique maintenant de télécharger `Dashboard.flatpak`, puis `flatpak install --user Dashboard.flatpak`, la forme vérifiée. L'ancienne forme `flatpak install --user https://…/Dashboard.flatpak` : la page de manuel de Flatpak ne dit pas clairement si un bundle peut s'installer depuis une URL. Il faut le vérifier quand une release existera. Sinon, documenter `curl -LO` puis `flatpak install --user Dashboard.flatpak`, ou publier un `.flatpakref`/dépôt OSTree.
 4. **Données GeoLite2 commitées** (`data/geo/*.mmdb`, redistribuées dans le Flatpak). L'EULA MaxMind impose de les mettre à jour (ou de les supprimer) sous 30 jours après une nouvelle version, et l'attribution est présente. Il faut un processus de mise à jour, ou une vérification juridique de la redistribution.
 5. **Mode secours dans le bac à sable** (hôte sans `python3` ≥ 3.10) : non testé ici, car l'hôte a Python 3.14. Il faudrait le tester, ainsi que la présence de `busctl` dans le runtime GNOME pour SMART.
 6. **`Lancer.sh` (repli Flatpak de dev)** : il donne `--socket=session-bus` et `--filesystem=host:ro`. C'est large, mais réservé au développement ; à garder en tête.

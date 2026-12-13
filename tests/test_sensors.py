@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# Copyright (C) 2026 Mr-Aurevo-X
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Author: Mr-Aurevo-X | https://github.com/Mr-Aurevo-X
 
 """Sensor readers on fake sysfs trees, netlink parsing, connection filtering, agent and bridge contracts."""
@@ -288,3 +288,27 @@ class LegalDocTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LicenseConsistencyTests(unittest.TestCase):
+    """One license everywhere: GPL-3.0-or-later (PolyForm only for the releases made before the switch)."""
+
+    def test_single_license(self) -> None:
+        self.assertIn("GNU GENERAL PUBLIC LICENSE", (_ROOT / "LICENSE").read_text(encoding="utf-8")[:200])
+        meta = (_ROOT / "data" / "io.github.mraurevox.Dashboard.metainfo.xml").read_text(encoding="utf-8")
+        self.assertIn("<project_license>GPL-3.0-or-later</project_license>", meta)
+        sources = [*(_ROOT / "src").rglob("*.py"), *(_ROOT / "tests").glob("*.py"), *(_ROOT / "ui").glob("*.js"),
+                   *(_ROOT / "ui").glob("*.css"), _ROOT / "ui" / "index.html"]
+        for path in sources:
+            head = path.read_text(encoding="utf-8")[:400]
+            self.assertIn("GPL-3.0-or-later", head, path.name)
+            self.assertNotIn("All rights reserved", head, path.name)
+        for path in [*(_ROOT / "ui" / "legal").glob("*.md"), *_ROOT.glob("*.md"), _ROOT / "NOTICE"]:
+            text = path.read_text(encoding="utf-8")
+            if "PolyForm" in text:
+                self.assertRegex(text, r"0\.7\.0", f"{path.name} names PolyForm outside the pre-switch releases")
+
+    def test_flatpak_ships_license_texts(self) -> None:
+        manifest = (_ROOT / "io.github.mraurevox.Dashboard.yml").read_text(encoding="utf-8")
+        self.assertIn("/app/share/licenses/io.github.mraurevox.Dashboard LICENSE NOTICE", manifest)
+        self.assertTrue((_ROOT / "ui" / "fonts" / "OFL.txt").is_file())

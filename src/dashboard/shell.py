@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# Copyright (C) 2026 Mr-Aurevo-X
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Author: Mr-Aurevo-X | https://github.com/Mr-Aurevo-X
 
 """GTK4 + WebKitGTK window hosting ui/, with a `window.pywebview.api` bridge to the sensor agent."""

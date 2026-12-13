@@ -1,18 +1,19 @@
 Licenses and notices — Dashboard
 
-Dashboard source: PolyForm Noncommercial 1.0.0 (`LICENSE`), the same license as Windows Dashboard.
+Dashboard: GNU General Public License v3.0 or later (`LICENSE`), without warranty.
+Source code: https://github.com/Mr-Aurevo-X/Dashboard-Linux
+Full third-party list with the texts they require: `THIRD_PARTY_NOTICES.md` in the repository.
 
 Shipped with Dashboard:
-- Python (PSF License)
-- GTK4 and WebKitGTK, with the GNOME runtime
-- Outfit and JetBrains Mono fonts (SIL Open Font License 1.1), files under ui/fonts
-- GeoLite2 Country and ASN data (MaxMind). This product includes GeoLite Data created by MaxMind, available from https://www.maxmind.com. Terms: https://www.maxmind.com/en/geolite/eula
+- Outfit and JetBrains Mono fonts (SIL Open Font License 1.1), files and license text under ui/fonts
+- GeoLite2 Country and ASN data (MaxMind). This product includes GeoLite2 data created by MaxMind, available from https://www.maxmind.com. Terms: https://www.maxmind.com/en/geolite/eula
 
-Present on the machine, not included in this repository:
-- python3 3.10 or newer, for the agent that reads sensors on the host
-- The NVIDIA driver (NVML), only when the card is NVIDIA
-- Kernel modules for AMD, Intel, and motherboard sensors
+Provided by the Flatpak GNOME runtime, not bundled:
+- Python (PSF License), PyGObject, GTK 4 and GLib (LGPL-2.1-or-later), WebKitGTK (LGPL-2.1 and BSD-2-Clause)
+
+On the computer, not included:
+- python3 3.10 or later, for the sensor agent run on the host
+- NVIDIA driver (NVML), only for NVIDIA cards
+- UDisks2 and the kernel modules for AMD, Intel and motherboard sensors
 
 Their licenses are their publishers’.
-
-No automatic download and no commitment to future versions.

@@ -1,6 +1,6 @@
 /**
- * Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
- * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ * Copyright (C) 2026 Mr-Aurevo-X
+ * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /* Connections tab (K-9 mechanics): programs, countries, services, live connection table, alerts. */
 (function () {

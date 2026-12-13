@@ -1,6 +1,6 @@
 /**
- * Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
- * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ * Copyright (C) 2026 Mr-Aurevo-X
+ * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /* Fans tab: per-fan RPM gauges + duty cycle, renamable labels, 60 s history, temperatures and rail voltages. Read-only. */
 (function () {

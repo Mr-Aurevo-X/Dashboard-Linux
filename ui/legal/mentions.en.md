@@ -1,15 +1,14 @@
 Legal notice — Dashboard
-Product: Dashboard
+Product: Dashboard (Linux)
 Publisher: Mr-Aurevo-X
-Copyright © 2026 Mr-Aurevo-X. All rights reserved.
+Copyright (C) 2026 Mr-Aurevo-X
 
-Dashboard is a local Linux system board: processor, graphics card, memory, fans, storage, battery, network, and connections. It is not the PC Command launcher and it is not a hub. The interface is the same family as Windows Dashboard.
+Dashboard is a local Linux system board: processor, graphics card, memory, fans, storage, battery, network and connections.
 
-The window may display “© 2026 Mr-Aurevo-X”. Terms, privacy, and third-party notices live in About.
+Free software: GNU General Public License v3.0 or later (LICENSE). Provided as is, without warranty.
+Releases: https://github.com/Mr-Aurevo-X/Dashboard-Linux-Releases (Flatpak bundle Dashboard.flatpak), hosted by GitHub (Microsoft). Source code: https://github.com/Mr-Aurevo-X/Dashboard-Linux.
 
-Contact: GitHub organization Mr-Aurevo-X
-Releases: https://github.com/Mr-Aurevo-X/Dashboard-Linux-Releases (Dashboard.flatpak), hosted by GitHub (Microsoft).
+Contact: GitHub issues on that repository, or the Mr-Aurevo-X GitHub profile.
+Terms, privacy and third-party licenses are in About.
 
-The software is free for non-commercial use (LICENSE), with no automatic download and no commitment to future versions.
-
-Optional support: Discord (opens the browser) · crypto tips (the address is copied locally).
+Optional support: Discord (opens the browser) · crypto donations (the address is copied locally).

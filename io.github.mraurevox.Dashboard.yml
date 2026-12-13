@@ -25,6 +25,7 @@ modules:
       - cp -a data/geo /app/share/dashboard/data/geo
       - install -Dm644 data/crypto_donations.json /app/share/dashboard/data/crypto_donations.json
       - install -Dm644 VERSION /app/share/dashboard/VERSION
+      - install -Dm644 -t /app/share/licenses/io.github.mraurevox.Dashboard LICENSE NOTICE THIRD_PARTY_NOTICES.md TRADEMARK.md
       - install -Dm644 data/icon.svg /app/share/icons/hicolor/scalable/apps/io.github.mraurevox.Dashboard.svg
       - install -Dm644 data/icon-symbolic.svg /app/share/icons/hicolor/symbolic/apps/io.github.mraurevox.Dashboard-symbolic.svg
       - install -Dm644 data/io.github.mraurevox.Dashboard.desktop /app/share/applications/io.github.mraurevox.Dashboard.desktop

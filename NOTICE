@@ -1,0 +1,23 @@
+Dashboard Linux
+Copyright (C) 2026 Mr-Aurevo-X
+https://github.com/Mr-Aurevo-X/Dashboard-Linux
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+Hardware readings depend on your hardware, its kernel drivers and NVML; they
+may be missing or wrong. You run the program at your own risk.
+
+You should have received a copy of the GNU General Public License along with
+this program (file LICENSE). If not, see <https://www.gnu.org/licenses/>.
+
+Versions published before this change (0.7.0 and earlier) stay under the
+PolyForm Noncommercial License 1.0.0 they were released with.
+
+Third-party components and their licenses: THIRD_PARTY_NOTICES.md.
+Names and logos: TRADEMARK.md.
