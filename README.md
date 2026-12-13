@@ -36,7 +36,7 @@ Prérequis : `flatpak`, `flatpak-builder` et Flathub.
 ```
 
 Utilise le Python de l'hôte si WebKitGTK 6 est installé (`webkitgtk-6.0` sur Arch/CachyOS,
-`gir1.2-webkit-6.0` sur Debian/Mint), sinon le runtime Flatpak `org.gnome.Platform//49`.
+`gir1.2-webkit-6.0` sur Debian/Mint), sinon le runtime Flatpak `org.gnome.Platform//51`.
 
 ## Langue et mises à jour (0.8.0)
 

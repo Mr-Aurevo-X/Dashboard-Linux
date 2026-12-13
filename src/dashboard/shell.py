@@ -11,6 +11,7 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -351,8 +352,21 @@ class DashboardWindow(Gtk.ApplicationWindow):
     def _local_set_suite_language(self, _req_id: int, language: str = "fr") -> dict:
         return prefs.set_language(language)
 
-    def _local_check_latest_release(self, _req_id: int) -> dict:
-        return release_notice.check_latest()
+    def _local_check_latest_release(self, req_id: int) -> None:
+        # urlopen blocks up to its timeout (plus DNS): run it off the GTK main loop, reply from an idle callback.
+        def work() -> None:
+            try:
+                result = release_notice.check_latest()
+            except Exception as exc:  # noqa: BLE001
+                result = {"ok": False, "updateAvailable": False, "error": str(exc)}
+            GLib.idle_add(self._reply_once, req_id, result)
+
+        threading.Thread(target=work, name="release-check", daemon=True).start()
+        return None
+
+    def _reply_once(self, req_id: int, result: dict) -> bool:
+        self._reply(req_id, result)
+        return GLib.SOURCE_REMOVE
 
     def _local_open_release_page(self, _req_id: int, url: str = "") -> dict:
         result = release_notice.validate_release_url(url)

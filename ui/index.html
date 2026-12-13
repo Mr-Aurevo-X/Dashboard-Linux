@@ -187,7 +187,7 @@
           <button type="button" class="hub-lang-seg is-active" data-lang="fr" aria-pressed="true">FR</button>
           <button type="button" class="hub-lang-seg" data-lang="en" aria-pressed="false">EN</button>
         </div>
-        <p class="privacy-note" data-i18n="privacyNote">Local. La case ci-dessous est le seul appel GitHub (lecture, pas de téléchargement). Le DNS inverse de l’onglet Connexions part vers le résolveur Windows s’il est activé.</p>
+        <p class="privacy-note" data-i18n="privacyNote">Local. La case ci-dessous est le seul appel GitHub (lecture, pas de téléchargement). Le DNS inverse de l’onglet Connexions utilise le résolveur du système s’il est activé.</p>
         <div class="hub-support">
           <p class="hub-support-note" data-i18n="supportNote">Si le boulot te plaît, un café — sinon profite.</p>
           <div class="hub-support-links">
@@ -467,24 +467,24 @@
       <ul class="legal-strip">
         <li data-i18n="aboutLocal">Pas de télémétrie vers Mr-Aurevo-X.</li>
         <li data-i18n="aboutOn">Case cochée : une lecture GitHub Latest au démarrage, sans téléchargement.</li>
-        <li data-i18n="aboutOff">Case décochée : cet appel n’a pas lieu. Le DNS inverse des Connexions, s’il est activé, utilise le résolveur Windows.</li>
+        <li data-i18n="aboutOff">Case décochée : cet appel n’a pas lieu. Le DNS inverse des Connexions, s’il est activé, utilise le résolveur du système.</li>
       </ul>
       <label class="about-toggle">
         <input type="checkbox" id="aboutChkUpdates" checked />
         <span data-i18n="aboutChk">Vérifier les nouvelles versions sur GitHub</span>
       </label>
-      <p class="about-note" id="aboutUpdateHint" data-i18n="aboutHint">Quand c’est activé : un appel API GitHub au démarrage (lecture seule). La préférence est partagée avec les autres apps Mr-Aurevo-X.</p>
+      <p class="about-note" id="aboutUpdateHint" data-i18n="aboutHint">Quand c’est activé : un appel API GitHub au démarrage (lecture seule). La préférence reste sur cette machine, dans les données Dashboard.</p>
       <div class="about-repo" data-i18n-aria="aboutRepoAria" aria-label="Dépôt GitHub">
         <label class="about-repo-label" for="aboutRepoUrl" data-i18n="aboutRepo">Repo GitHub (releases)</label>
         <div class="about-repo-row">
-          <input type="text" id="aboutRepoUrl" class="about-repo-input" readonly value="https://github.com/Mr-Aurevo-X/Dashboard-Releases" spellcheck="false" />
+          <input type="text" id="aboutRepoUrl" class="about-repo-input" readonly value="https://github.com/Mr-Aurevo-X/Dashboard-Linux-Releases" spellcheck="false" />
           <button type="button" class="btn small" id="btnCopyRepo" data-i18n="copy">Copier</button>
         </div>
         <p class="about-note" id="aboutCopyHint" data-i18n="copiedLink" hidden>Lien copié.</p>
       </div>
       <div class="about-paths" data-i18n-aria="aboutPathsAria" aria-label="Chemins locaux">
         <p class="about-repo-label" data-i18n="aboutPaths">Chemins locaux (désinstall / ménage)</p>
-        <p class="about-note" data-i18n="aboutPathsHint">Chaque ligne dit quoi supprimer. Les préférences Mr-Aurevo-X sont partagées entre apps.</p>
+        <p class="about-note" data-i18n="aboutPathsHint">Chaque ligne dit quoi supprimer. Ces dossiers ne concernent que Dashboard.</p>
         <div class="about-paths-list" id="aboutPathsList"></div>
         <p class="about-note" id="aboutPathCopyHint" data-i18n="copiedPath" hidden>Chemin copié.</p>
       </div>
