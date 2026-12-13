@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# Copyright (C) 2026 Mr-Aurevo-X
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Author: Mr-Aurevo-X | https://github.com/Mr-Aurevo-X
 
 import os
@@ -25,10 +25,19 @@ class ReleaseTests(unittest.TestCase):
         self.assertFalse(release_notice.is_remote_newer("v0.7.0", "0.8.0"))
 
     def test_shipped_version(self) -> None:
-        self.assertEqual(read_version(), "0.8.0")
+        self.assertEqual(read_version(), "0.8.1")
+
+    def test_update_check_is_opt_in(self) -> None:
+        self.assertFalse(prefs.update_check_enabled(), "first launch: no GitHub call")
+        prefs.write_settings_merge({"language": "fr"})
+        self.assertFalse(prefs.update_check_enabled(), "older settings.json without the key stay off")
+        self.assertTrue(release_notice.check_latest()["skipped"])
+        self.assertIs(release_notice.pref_view()["checkGithubUpdates"], False)
+        prefs.set_update_check(True)
+        self.assertTrue(prefs.update_check_enabled())
 
     def test_settings_roundtrip(self) -> None:
-        self.assertTrue(prefs.update_check_enabled())
+        self.assertFalse(prefs.update_check_enabled())
         prefs.set_language("en")
         prefs.set_update_check(False)
         self.assertEqual(prefs.language(), "en")
@@ -39,12 +48,12 @@ class ReleaseTests(unittest.TestCase):
 
     def test_release_url_allowlist(self) -> None:
         ok = release_notice.validate_release_url(
-            "https://github.com/Mr-Aurevo-X/Dashboard-Linux-Releases/releases/tag/v0.8.0"
+            "https://github.com/Mr-Aurevo-X/Dashboard-Linux/releases/tag/v0.8.0"
         )
         self.assertTrue(ok["ok"])
         blocked = release_notice.validate_release_url("https://github.com/Mr-Aurevo-X/Dashboard-Releases/releases")
         self.assertFalse(blocked["ok"])
-        self.assertFalse(release_notice.validate_release_url("http://github.com/Mr-Aurevo-X/Dashboard-Linux-Releases/releases")["ok"])
+        self.assertFalse(release_notice.validate_release_url("http://github.com/Mr-Aurevo-X/Dashboard-Linux/releases")["ok"])
 
     def test_disabled_check_does_not_need_network(self) -> None:
         prefs.set_update_check(False)
@@ -55,7 +64,7 @@ class ReleaseTests(unittest.TestCase):
     def test_legal_stays_in_tree_and_names_linux(self) -> None:
         doc = about_info.legal_document("privacy", "fr")
         self.assertTrue(doc["ok"])
-        self.assertIn("Dashboard-Linux-Releases", doc["text"])
+        self.assertIn("Dashboard-Linux", doc["text"])
         self.assertNotIn("Npcap", doc["text"])
         missing = about_info.legal_document("../privacy", "fr")
         self.assertFalse(missing["ok"])

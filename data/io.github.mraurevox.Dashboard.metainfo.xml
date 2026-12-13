@@ -7,7 +7,7 @@
   </developer>
   <summary>Tableau de bord système local</summary>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>LicenseRef-PolyForm-Noncommercial-1.0.0</project_license>
+  <project_license>GPL-3.0-or-later</project_license>
   <description>
     <p>
       CPU, GPU, mémoire, ventilateurs, stockage, batterie, réseau et connexions.
@@ -19,9 +19,11 @@
       Flatpak, que le bureau soit GNOME, KDE ou un compositeur Wayland.
     </p>
   </description>
+  <url type="homepage">https://github.com/Mr-Aurevo-X/Dashboard-Linux</url>
   <launchable type="desktop-id">io.github.mraurevox.Dashboard.desktop</launchable>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.8.1" date="2026-12-13"/>
     <release version="0.8.0" date="2026-11-30"/>
     <release version="0.7.0" date="2026-11-16"/>
   </releases>

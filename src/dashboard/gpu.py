@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# Copyright (C) 2026 Mr-Aurevo-X
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Author: Mr-Aurevo-X | https://github.com/Mr-Aurevo-X
 
 """GPU metrics: NVIDIA NVML (libnvidia-ml.so.1 from the driver), AMD / Intel through DRM sysfs + hwmon,
@@ -413,7 +413,7 @@ class GpuSampler:
                 if energy:
                     self._energy_base.setdefault(index, energy)
                     live["energy_wh"] = (energy - self._energy_base[index]) / 3_600_000
-                gpus.append({**static, **live, "vendor": "NVIDIA"})
+                gpus.append({**static, **live, "vendor": "NVIDIA", "source": "nvml"})
                 if detailed and index == 0:
                     usage, vram = self._nvml.processes(handle)
                     proc_usage.update(usage)
@@ -423,7 +423,7 @@ class GpuSampler:
                                 for k, f in (("videodecode", "decoder"), ("videoencode", "encoder")) if live[f] is not None]
             for card, static in zip(self._drm, self._drm_static, strict=True):
                 card_engines = engines_by_slot.get(card.slot, {})
-                gpus.append({**static, **card.live(card_engines), "vendor": card.vendor})
+                gpus.append({**static, **card.live(card_engines), "vendor": card.vendor, "source": "drm"})
                 if detailed and len(gpus) == 1:
                     engines = [
                         {"id": k, "label": _ENGINE_LABELS[k], "usage": v}

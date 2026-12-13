@@ -1,8 +1,8 @@
 /**
- * Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
- * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+ * Copyright (C) 2026 Mr-Aurevo-X
+ * SPDX-License-Identifier: GPL-3.0-or-later
  */
-/* GPU tab: NVML (NVIDIA) or LibreHardwareMonitor, one card at a time, missing counters greyed. */
+/* GPU tab: NVML (NVIDIA) or the kernel DRM / hwmon files (AMD, Intel), one card at a time, missing counters greyed. */
 (function () {
   "use strict";
 
@@ -32,7 +32,7 @@
   const fmtW = (w) => `${Math.round(w)} W`;
   const fmtRate = (bytesPerSec) => `${fmtBytes(bytesPerSec)}/s`;
   const fmtWh = (wh) => (wh == null ? "—" : `${D.numFixed(wh, wh < 10 ? 2 : 1)} Wh`);
-  const sourceLabel = (g) => (g.source === "nvml" ? "NVML" : "LibreHardwareMonitor");
+  const sourceLabel = (g) => (g.source === "nvml" ? "NVML" : "DRM / hwmon");
 
   function vramPair(used, total) {
     if (used == null || !total) return total ? fmtBytes(total) : "—";

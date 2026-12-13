@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# Copyright (C) 2026 Mr-Aurevo-X
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Author: Mr-Aurevo-X | https://github.com/Mr-Aurevo-X
 
 """Dashboard preferences on this machine: language and the optional GitHub check."""
@@ -36,10 +36,8 @@ def write_settings_merge(patch: dict[str, Any]) -> dict[str, Any]:
 
 
 def update_check_enabled() -> bool:
-    value = read_settings().get("checkGithubUpdates")
-    if value is None:
-        return True
-    return bool(value)
+    """Opt-in: no GitHub call until the user ticks the box (missing key = off, including older settings)."""
+    return read_settings().get("checkGithubUpdates") is True
 
 
 def set_update_check(enabled: bool) -> dict[str, Any]:

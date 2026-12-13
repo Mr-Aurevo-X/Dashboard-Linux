@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")"
 app=io.github.mraurevox.Dashboard
-flatpak install --user -y --noninteractive flathub org.gnome.Platform//49 org.gnome.Sdk//49
+flatpak install --user -y --noninteractive flathub org.gnome.Platform//51 org.gnome.Sdk//51
 flatpak-builder --user --install --force-clean --repo=.repo build-dir "$app.yml"
 if [ "${1:-}" = "bundle" ]; then
   flatpak build-bundle .repo Dashboard.flatpak "$app"

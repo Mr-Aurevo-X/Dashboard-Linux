@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# Copyright (C) 2026 Mr-Aurevo-X
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Author: Mr-Aurevo-X | https://github.com/Mr-Aurevo-X
 
 """Hardware sensors from /sys/class/hwmon: temperatures, fans, voltages, power.
@@ -110,6 +110,13 @@ def _read_chip(chip: Path) -> list[dict]:
             "name": label or default, "value": value, "labelled": bool(label),
             "pct": round(pwm * 100 / 255) if pwm is not None else None,
         })
+    # Some drivers give two inputs the same label (nct6687: "Thermistor 15" twice): add the input name.
+    seen: dict[tuple[str, str], int] = {}
+    for s in out:
+        seen[(s["type"], s["name"])] = seen.get((s["type"], s["name"]), 0) + 1
+    for s in out:
+        if seen[(s["type"], s["name"])] > 1:
+            s["name"] = f'{s["name"]} ({s["id"].rsplit("/", 1)[-1]})'
     return out
 
 

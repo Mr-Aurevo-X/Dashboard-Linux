@@ -1,15 +1,14 @@
 Mentions légales — Dashboard
-Produit : Dashboard
+Produit : Dashboard (Linux)
 Éditeur : Mr-Aurevo-X
-Copyright © 2026 Mr-Aurevo-X. Tous droits réservés.
+Copyright (C) 2026 Mr-Aurevo-X
 
-Dashboard est un tableau de bord Linux local : processeur, carte graphique, mémoire, ventilateurs, stockage, batterie, réseau et connexions. Ce n’est pas le lanceur PC Command et ce n’est pas un hub. L’interface est la même famille que le Dashboard Windows.
+Dashboard est un tableau de bord Linux local : processeur, carte graphique, mémoire, ventilateurs, stockage, batterie, réseau et connexions.
 
-L’écran peut afficher « © 2026 Mr-Aurevo-X ». Le détail (CGU, confidentialité, licences) est dans À propos.
+Logiciel libre : GNU General Public License v3.0 ou ultérieure (LICENSE). Fourni en l’état, sans garantie.
+Versions : https://github.com/Mr-Aurevo-X/Dashboard-Linux/releases (paquet Flatpak Dashboard.flatpak), hébergé par GitHub (Microsoft). Code source : https://github.com/Mr-Aurevo-X/Dashboard-Linux.
 
-Contact : organisation GitHub Mr-Aurevo-X
-Releases : https://github.com/Mr-Aurevo-X/Dashboard-Linux-Releases (fichier Dashboard.flatpak), hébergées par GitHub (Microsoft).
-
-Logiciel fourni gratuitement pour un usage non commercial (LICENSE), sans téléchargement automatique et sans engagement de versions futures.
+Contact : issues GitHub de ce dépôt, ou profil GitHub Mr-Aurevo-X.
+CGU, confidentialité et licences tierces : dans À propos.
 
 Soutien facultatif : Discord (ouvre le navigateur) · dons crypto (copie locale de l’adresse).

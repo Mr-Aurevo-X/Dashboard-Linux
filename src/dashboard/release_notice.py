@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Mr-Aurevo-X. All rights reserved.
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# Copyright (C) 2026 Mr-Aurevo-X
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Author: Mr-Aurevo-X | https://github.com/Mr-Aurevo-X
 
 """Read-only GitHub Latest check. Never downloads the Flatpak."""
@@ -14,14 +14,14 @@ from typing import Any
 from dashboard.paths import read_version
 from dashboard.prefs import set_update_check, settings_path, update_check_enabled, language as current_language
 
-REPO = "Mr-Aurevo-X/Dashboard-Linux-Releases"
-REPO_URL = "https://github.com/Mr-Aurevo-X/Dashboard-Linux-Releases"
+REPO = "Mr-Aurevo-X/Dashboard-Linux"
+REPO_URL = "https://github.com/Mr-Aurevo-X/Dashboard-Linux"
 ASSET_NAME = "Dashboard.flatpak"
 
 _ALLOWED_API_HOSTS = frozenset({"api.github.com"})
 _ALLOWED_RELEASE_HOSTS = frozenset({"github.com", "www.github.com"})
 _ALLOWED_RELEASE_ORGS = frozenset({"mr-aurevo-x"})
-_REPO_NAME = "Dashboard-Linux-Releases"
+_REPO_NAME = "Dashboard-Linux"
 
 
 def normalize_version(raw: str | None) -> str:

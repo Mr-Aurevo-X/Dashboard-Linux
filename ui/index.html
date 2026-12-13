@@ -1,4 +1,4 @@
-<!-- Copyright (c) 2026 Mr-Aurevo-X. All rights reserved. SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 Author: Mr-Aurevo-X -->
+<!-- Copyright (C) 2026 Mr-Aurevo-X SPDX-License-Identifier: GPL-3.0-or-later Author: Mr-Aurevo-X -->
 <!DOCTYPE html>
 <html lang="fr" data-preset="void-glow">
 <head>
@@ -35,12 +35,13 @@
   <div class="shell">
     <aside class="sidebar">
       <div class="brand">
-        <svg class="brand-mark" width="40" height="40" viewBox="0 0 64 64" role="img" aria-label="Dashboard">
-          <rect width="64" height="64" rx="14" fill="#0b0b0d"/>
-          <path d="M14 42 A18 18 0 1 1 50 42" fill="none" stroke="#2a2a30" stroke-width="5" stroke-linecap="round"/>
-          <path d="M14 42 A18 18 0 0 1 40 26" fill="none" stroke="#e03545" stroke-width="5" stroke-linecap="round"/>
-          <circle cx="32" cy="42" r="3.5" fill="#eef2f8"/>
-          <path d="M32 42 L41 31" stroke="#eef2f8" stroke-width="3" stroke-linecap="round"/>
+        <svg class="brand-mark" width="40" height="40" viewBox="0 0 128 128" role="img" aria-label="Dashboard">
+          <rect width="128" height="128" rx="28" fill="#12141a"/>
+          <rect x="7" y="7" width="114" height="114" rx="22" fill="none" stroke="#ef4444" stroke-width="3" opacity="0.28"/>
+          <path d="M64 74 L27.6 95 A42 42 0 1 1 100.4 95 Z" fill="#2a1214"/>
+          <path d="M27.6 95 A42 42 0 1 1 100.4 95" fill="none" stroke="#ef4444" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M64 74 L85.2 48.7" fill="none" stroke="#fca5a5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="64" cy="74" r="7" fill="#fca5a5"/>
         </svg>
         <div class="brand-text">
           <h1>Dashboard</h1>
@@ -179,7 +180,7 @@
       </section>
       <label class="check" data-tab-panel="network" hidden>
         <input type="checkbox" id="netVirtual" />
-        <span data-i18n="netVirtual">Adaptateurs virtuels (VPN, Hyper-V…)</span>
+        <span data-i18n="netVirtual">Adaptateurs virtuels (VPN, Docker, ponts…)</span>
       </label>
 
       <div class="sidebar-foot">
@@ -187,7 +188,7 @@
           <button type="button" class="hub-lang-seg is-active" data-lang="fr" aria-pressed="true">FR</button>
           <button type="button" class="hub-lang-seg" data-lang="en" aria-pressed="false">EN</button>
         </div>
-        <p class="privacy-note" data-i18n="privacyNote">Local. La case ci-dessous est le seul appel GitHub (lecture, pas de téléchargement). Le DNS inverse de l’onglet Connexions part vers le résolveur Windows s’il est activé.</p>
+        <p class="privacy-note" data-i18n="privacyNote">Local. La case ci-dessous est le seul appel GitHub (lecture, pas de téléchargement). Le DNS inverse de l’onglet Connexions utilise le résolveur du système s’il est activé.</p>
         <div class="hub-support">
           <p class="hub-support-note" data-i18n="supportNote">Si le boulot te plaît, un café — sinon profite.</p>
           <div class="hub-support-links">
@@ -197,7 +198,7 @@
         </div>
         <button type="button" class="btn small ghost" id="btnAbout" data-i18n="aboutBtn">À propos</button>
         <label class="check update-check">
-          <input type="checkbox" id="chkGithubUpdates" checked />
+          <input type="checkbox" id="chkGithubUpdates" />
           <span data-i18n="chkUpdates">Vérifier les mises à jour</span>
         </label>
         <p class="copyright">Copyright © 2026 Mr-Aurevo-X<br /><span id="version">v—</span></p>
@@ -467,24 +468,24 @@
       <ul class="legal-strip">
         <li data-i18n="aboutLocal">Pas de télémétrie vers Mr-Aurevo-X.</li>
         <li data-i18n="aboutOn">Case cochée : une lecture GitHub Latest au démarrage, sans téléchargement.</li>
-        <li data-i18n="aboutOff">Case décochée : cet appel n’a pas lieu. Le DNS inverse des Connexions, s’il est activé, utilise le résolveur Windows.</li>
+        <li data-i18n="aboutOff">Case décochée : cet appel n’a pas lieu. Le DNS inverse des Connexions, s’il est activé, utilise le résolveur du système.</li>
       </ul>
       <label class="about-toggle">
-        <input type="checkbox" id="aboutChkUpdates" checked />
+        <input type="checkbox" id="aboutChkUpdates" />
         <span data-i18n="aboutChk">Vérifier les nouvelles versions sur GitHub</span>
       </label>
-      <p class="about-note" id="aboutUpdateHint" data-i18n="aboutHint">Quand c’est activé : un appel API GitHub au démarrage (lecture seule). La préférence est partagée avec les autres apps Mr-Aurevo-X.</p>
+      <p class="about-note" id="aboutUpdateHint" data-i18n="aboutHint">Désactivé par défaut. Quand c’est activé : un appel API GitHub au démarrage (lecture seule). La préférence reste sur cette machine, dans les données Dashboard.</p>
       <div class="about-repo" data-i18n-aria="aboutRepoAria" aria-label="Dépôt GitHub">
         <label class="about-repo-label" for="aboutRepoUrl" data-i18n="aboutRepo">Repo GitHub (releases)</label>
         <div class="about-repo-row">
-          <input type="text" id="aboutRepoUrl" class="about-repo-input" readonly value="https://github.com/Mr-Aurevo-X/Dashboard-Releases" spellcheck="false" />
+          <input type="text" id="aboutRepoUrl" class="about-repo-input" readonly value="https://github.com/Mr-Aurevo-X/Dashboard-Linux" spellcheck="false" />
           <button type="button" class="btn small" id="btnCopyRepo" data-i18n="copy">Copier</button>
         </div>
         <p class="about-note" id="aboutCopyHint" data-i18n="copiedLink" hidden>Lien copié.</p>
       </div>
       <div class="about-paths" data-i18n-aria="aboutPathsAria" aria-label="Chemins locaux">
         <p class="about-repo-label" data-i18n="aboutPaths">Chemins locaux (désinstall / ménage)</p>
-        <p class="about-note" data-i18n="aboutPathsHint">Chaque ligne dit quoi supprimer. Les préférences Mr-Aurevo-X sont partagées entre apps.</p>
+        <p class="about-note" data-i18n="aboutPathsHint">Chaque ligne dit quoi supprimer. Ces dossiers ne concernent que Dashboard.</p>
         <div class="about-paths-list" id="aboutPathsList"></div>
         <p class="about-note" id="aboutPathCopyHint" data-i18n="copiedPath" hidden>Chemin copié.</p>
       </div>

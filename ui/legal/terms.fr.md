@@ -1,43 +1,41 @@
-# Conditions générales d’utilisation — Dashboard
+# Conditions d’utilisation — Dashboard Linux
 
 Éditeur : Mr-Aurevo-X
-Produit : Dashboard
-Copyright (c) 2026 Mr-Aurevo-X. Tous droits réservés.
-
-Les présentes CGU s’appliquent à Dashboard pour Linux. Le fichier `LICENSE` (PolyForm Noncommercial 1.0.0) est la licence, la même que le Dashboard Windows. Ce document ajoute les règles d’usage. Ce n’est pas une seconde licence.
+Produit : Dashboard (Linux, Flatpak `io.github.mraurevox.Dashboard`)
+Copyright (C) 2026 Mr-Aurevo-X
 
 ## 1. Licence
 
-Usage non commercial gratuit selon `LICENSE`. Revente, encapsulage payant, SaaS payant ou sous-licence : interdits sans accord écrit séparé.
+Dashboard est un logiciel libre sous licence GNU General Public License v3.0 ou ultérieure (`LICENSE`). Vous pouvez l’utiliser, l’étudier, le modifier et le partager selon cette licence. Ces conditions décrivent le fonctionnement des versions officielles ; elles n’ajoutent aucune restriction à la GPL.
 
-Paquet officiel : https://github.com/Mr-Aurevo-X/Dashboard-Linux-Releases (`Dashboard.flatpak`).
+Versions officielles : le paquet Flatpak `Dashboard.flatpak` sur https://github.com/Mr-Aurevo-X/Dashboard-Linux/releases. Les versions Linux sont uniquement en Flatpak. Code source : https://github.com/Mr-Aurevo-X/Dashboard-Linux.
 
-Conserver les mentions de copyright et les en-têtes source. Ne pas retirer les textes À propos / légaux.
+Les versions publiées avant ce changement (0.7.0 et antérieures) restent sous la licence PolyForm Noncommercial 1.0.0 avec laquelle elles ont été diffusées.
 
-## 2. Aucune mise à jour garantie
+## 2. Aucune garantie
 
-Dashboard est livré comme un programme autonome. L’éditeur n’a aucune obligation de fournir des versions futures, correctifs ou une maintenance. Il n’y a pas de téléchargement ni d’installation automatiques. Si l’option est activée, Dashboard peut afficher au démarrage qu’une release GitHub est plus récente, avec un lien vers la page de cette release. Une nouvelle version se prend à la main.
+LE LOGICIEL EST FOURNI EN L’ÉTAT, SANS GARANTIE D’AUCUNE SORTE (articles 15 et 16 de la GPL).
 
-## 3. En l’état
+Dashboard lit les capteurs matériels dans le noyau Linux (`/proc`, sysfs : hwmon, DRM, power_supply), via NVML pour les cartes NVIDIA et via UDisks2 pour le SMART. Températures, ventilateurs, tensions et compteurs dépendent de votre matériel et de ses pilotes : ils peuvent manquer ou être faux. Une sonde absente est une mesure qui manque, pas une valeur promise. Vous lancez le programme à vos risques. Dashboard n’écrit jamais dans les capteurs : il ne modifie ni la vitesse des ventilateurs, ni les fréquences, ni les tensions.
 
-LE LOGICIEL EST FOURNI EN L’ÉTAT ET SELON DISPONIBILITÉ, SANS GARANTIE D’AUCUNE SORTE.
+## 3. Aucune mise à jour garantie
 
-Vous assumez le risque lié à l’exécution. Les températures, ventilateurs et compteurs dépendent du matériel, du noyau et des modules chargés. Une sonde absente est un manque de mesure, pas une promesse de valeur. Dashboard ne change pas la vitesse des ventilateurs.
+L’éditeur n’a aucune obligation de fournir des versions futures, des correctifs ou une maintenance. Dashboard ne télécharge et n’installe jamais rien de lui-même. Si vous activez l’option (elle est désactivée par défaut), il signale au démarrage qu’une release GitHub plus récente existe, avec un lien vers sa page. Vous installez la nouvelle version vous-même.
 
 ## 4. Actions locales
 
-Terminer un processus demande un second clic dans l’interface. Couper une connexion TCP n’est pas proposé : cela demande root (`ss -K`). Ces actions restent sur la machine. Les lectures qui manquent (module de carte mère absent, puissance CPU réservée à root) ne sont pas inventées.
+Terminer un processus demande un second clic et lui envoie SIGTERM. Cela ne marche que sur vos propres processus ; les processus système et Dashboard lui-même sont refusés. Couper une connexion demande root sous Linux : ce bouton reste désactivé. Ces actions restent sur cet ordinateur.
 
-Le paquet n’est pas sur Flathub. Il s’installe à la main depuis la release.
+Pour voir tous les processus, le Flatpak lance son agent de capteurs sur l’hôte (`flatpak-spawn --host`, permission `org.freedesktop.Flatpak`). Le bac à sable Flatpak n’isole donc pas Dashboard de votre système. C’est le même choix que les autres moniteurs système complets.
 
 ## 5. Soutien facultatif
 
-Discord et dons crypto sont volontaires. Un don n’achète ni licence, ni support, ni mise à jour. Le clic Discord quitte l’application. L’adresse crypto est copiée, pas ouverte dans un navigateur.
+Discord et les dons crypto sont volontaires. Un don n’est pas un prix de licence : il n’achète ni support, ni mise à jour, ni droit. Une transaction crypto est irréversible : aucun remboursement. Vérifiez l’adresse et le réseau avant d’envoyer.
 
-## 6. Dépôt de releases
+## 6. Contributions
 
-Le dépôt de releases est une distribution en lecture seule. Pas de contributions externes.
+Les issues (bugs, idées) sont bienvenues sur GitHub. Les pull requests ne sont pas acceptées. Failles de sécurité : signalement privé, voir `SECURITY.md`.
 
 ## 7. Droit applicable
 
-Droit français. Litiges : tribunaux compétents du domicile de l’éditeur, sous réserve des règles d’ordre public.
+Droit belge, sous réserve des règles impératives de votre pays. Rien dans ces conditions ne limite les droits que vous donne la GPL.
