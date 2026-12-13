@@ -38,4 +38,4 @@ Issues (bugs, ideas) are welcome on GitHub. Pull requests are not accepted. Secu
 
 ## 7. Governing law
 
-Belgian law, subject to the mandatory rules of your country. Nothing in these terms limits the rights the GPL gives you.
+Belgian law, subject to the mandatory consumer protection rules of the user's country. Nothing in these terms limits the rights the GPL gives you.

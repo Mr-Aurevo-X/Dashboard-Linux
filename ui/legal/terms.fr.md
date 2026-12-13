@@ -38,4 +38,4 @@ Les issues (bugs, idées) sont bienvenues sur GitHub. Les pull requests ne sont 
 
 ## 7. Droit applicable
 
-Droit belge, sous réserve des règles impératives de votre pays. Rien dans ces conditions ne limite les droits que vous donne la GPL.
+Droit belge, sous réserve des règles impératives de protection des consommateurs du pays de l'utilisateur. Rien dans ces conditions ne limite les droits que vous donne la GPL.
