@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest release on https://github.com/Mr-Aurevo-X/Dashboard-Linux-Releases/releases
+Only the latest release on https://github.com/Mr-Aurevo-X/Dashboard-Linux/releases
 gets security fixes. Older versions and modified builds are not covered.
 
 ## Reporting a vulnerability

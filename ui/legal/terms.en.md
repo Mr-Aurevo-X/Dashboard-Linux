@@ -8,7 +8,7 @@ Copyright (C) 2026 Mr-Aurevo-X
 
 Dashboard is free software under the GNU General Public License v3.0 or later (`LICENSE`). You may use, study, change and share it under that license. These terms describe how the official builds work; they add no restriction to the GPL.
 
-Official builds: the Flatpak bundle `Dashboard.flatpak` on https://github.com/Mr-Aurevo-X/Dashboard-Linux-Releases. Linux releases are Flatpak only. Source code: https://github.com/Mr-Aurevo-X/Dashboard-Linux.
+Official builds: the Flatpak bundle `Dashboard.flatpak` on https://github.com/Mr-Aurevo-X/Dashboard-Linux/releases. Linux releases are Flatpak only. Source code: https://github.com/Mr-Aurevo-X/Dashboard-Linux.
 
 Versions published before this change (0.7.0 and earlier) stay under the PolyForm Noncommercial License 1.0.0 they were released with.
 

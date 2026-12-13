@@ -21,7 +21,7 @@ That folder holds:
 To erase everything: `flatpak uninstall --delete-data io.github.mraurevox.Dashboard`, or delete the folder above.
 
 ## 3. Network connections
-- "Check for updates" (**unticked by default**): when you tick it, at startup, one HTTPS request to `api.github.com` for the latest release of https://github.com/Mr-Aurevo-X/Dashboard-Linux-Releases. GitHub (Microsoft) receives your IP address and the app name. Nothing is downloaded. Unticked: no request.
+- "Check for updates" (**unticked by default**): when you tick it, at startup, one HTTPS request to `api.github.com` for the latest release of https://github.com/Mr-Aurevo-X/Dashboard-Linux. GitHub (Microsoft) receives your IP address and the app name. Nothing is downloaded. Unticked: no request.
 - Connections tab, host-name option (on by default, can be turned off on that tab): reverse DNS lookups of the remote IPs through the DNS resolver your system uses.
 - Clicks only: the release page (github.com) and Discord (discord.com) open in your browser. Crypto donations only copy an address to the clipboard.
 - Installing or building, not the app: `flatpak` downloads the GNOME runtime from Flathub; `build-flatpak.sh` does the same when you build from source.

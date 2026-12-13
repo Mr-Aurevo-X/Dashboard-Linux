@@ -15,7 +15,7 @@ Stored on disk, in Dashboard's data folder: ~/.var/app/io.github.mraurevox.Dashb
 To erase everything: flatpak uninstall --delete-data io.github.mraurevox.Dashboard, or delete that folder.
 
 3. Network connections
-- “Check for updates” (unchecked by default): when you check it, one HTTPS request to api.github.com at startup for the latest release of https://github.com/Mr-Aurevo-X/Dashboard-Linux-Releases. GitHub (Microsoft) receives your IP address and the app name. Nothing is downloaded. Unchecked: no request.
+- “Check for updates” (unchecked by default): when you check it, one HTTPS request to api.github.com at startup for the latest release of https://github.com/Mr-Aurevo-X/Dashboard-Linux. GitHub (Microsoft) receives your IP address and the app name. Nothing is downloaded. Unchecked: no request.
 - Connections tab, host-name option (on by default, can be turned off): reverse DNS lookups of the remote IPs through the resolver your system uses.
 - Clicks only: the release page (github.com) and Discord (discord.com) open in your browser. Crypto donations only copy an address to the clipboard.
 - The GeoLite2 databases ship with the app. Dashboard never contacts MaxMind.

@@ -137,3 +137,7 @@ App-id `io.github.mraurevox.Dashboard` : cohérent avec le manifest, le `.deskto
 8. **Capteurs NCT6687D** : certaines sondes génériques remontent 83 à 90 °C (Thermistor 0/1/15). Seuls quelques libellés sont marqués « non fiable ». La liste `_UNRELIABLE_TEMPS` mériterait d'être revue sur plus de cartes MSI.
 9. **Sonde UI** : au démarrage, l'onglet mémorisé peut remplacer le premier clic de la sonde (artefact du test, pas de l'app).
 10. **Flathub** : hors de portée tant que la licence est non libre et que `org.freedesktop.Flatpak` est requis. C'est assumé dans le README.
+
+## 7. Publication (2026-12-13)
+
+Feu vert de l'utilisateur (`PUBLICATION.md`) : un seul dépôt pour le code et les releases. Le contrôle de mise à jour, l'URL « À propos », la metainfo, le README et les documents légaux visent désormais `Mr-Aurevo-X/Dashboard-Linux` ; les mentions de `Dashboard-Linux-Releases` plus haut décrivent l'état avant publication. Version 0.8.1, `CHANGELOG.md` ajouté. Scan de secrets (gitleaks sur tout l'historique + grep) : rien. `Dashboard-Linux-Releases` (privé, un README, 0 release) devient inutile : signalé, non supprimé. La release v0.7.0 reste dans `Dashboard-Linux`, ce qui est maintenant le bon dépôt.
