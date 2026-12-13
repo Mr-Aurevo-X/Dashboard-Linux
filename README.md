@@ -13,7 +13,7 @@ Mint, CachyOS, Fedora, Ubuntu, Debian, Arch. Flathub ne sert que le runtime GNOM
 
 ```sh
 flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak install --user https://github.com/Mr-Aurevo-X/Dashboard-Linux/releases/latest/download/Dashboard.flatpak
+flatpak install --user https://github.com/Mr-Aurevo-X/Dashboard-Linux-Releases/releases/latest/download/Dashboard.flatpak
 flatpak run io.github.mraurevox.Dashboard
 ```
 
