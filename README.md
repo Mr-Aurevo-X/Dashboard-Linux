@@ -17,7 +17,7 @@ Dashboard reads sensors, it never steers them: no fan speed, clock or voltage is
 - **Storage**: one gauge per volume, live read / write rate, bus and model, SMART health and temperature through UDisks2 (NVMe and SATA).
 - **Battery** (laptops): charge and health, power, remaining time, voltage, cycles.
 - **Network**: per-adapter receive / send gauges, totals, link speed, IPv4 / IPv6 / MAC; virtual adapters (VPN, Docker, bridges) on demand.
-- **Connections**: active TCP / UDP connections per program, per-connection rates from the kernel's socket counters (netlink `sock_diag`, no packet capture), country and operator from the bundled GeoLite2 databases, alerts (blocklist, new program, threshold), importable blocklist.
+- **Connections**: active TCP / UDP connections per program, per-connection rates from the kernel's socket counters (netlink `sock_diag`, no packet capture), country and operator from the bundled DB-IP Lite databases, host names by reverse DNS only if you turn that option on (off by default), alerts (blocklist, new program, threshold), importable blocklist.
 - **PRIVATE** mode hides IP, MAC and host names on every tab. FR | EN switch in the sidebar.
 - Optional update check, **off by default**: a banner when a newer release exists. Nothing is downloaded.
 
@@ -77,6 +77,8 @@ The manifest is `io.github.mraurevox.Dashboard.yml` (GNOME runtime 51).
 
 Run from the source tree, without packaging: `./Lancer.sh`. It uses the host Python if WebKitGTK 6 is installed (`webkitgtk-6.0` on Arch / CachyOS, `gir1.2-webkit-6.0` on Debian / Mint), otherwise the `org.gnome.Platform//51` Flatpak runtime.
 
+Country and operator data in a source checkout: `python3 tools/fetch_geo.py` downloads the DB-IP Lite files pinned in the manifest (same URL and SHA-256) into `data/geo`. Without them, the Connections tab shows no country.
+
 Tests:
 
 ```sh
@@ -113,7 +115,7 @@ Version 0.7.0 and earlier were released under the PolyForm Noncommercial License
 
 Dashboard is provided as is, without warranty of any kind. Hardware readings depend on your hardware and its drivers, and may be missing or wrong.
 
-This product includes GeoLite2 data created by MaxMind, available from <https://www.maxmind.com>.
+<a href="https://db-ip.com">IP Geolocation by DB-IP</a>: the country and operator databases are DB-IP Lite, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They are fetched from `download.db-ip.com` when the Flatpak is built (URL and SHA-256 pinned in the manifest), never by the app.
 
 ---
 

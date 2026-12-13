@@ -15,7 +15,8 @@
   const WARMUP_POLLS = 3;
   const RATE_COOLDOWN_MS = 60000;
   const PREF_THRESHOLD = "dashboard.cxThreshold";
-  const PREF_RDNS = "dashboard.cxRdns";
+  /** Before 0.8.2 the host-name option lived here (key absent = on). "1" means the user ticked it again. */
+  const LEGACY_PREF_RDNS = "dashboard.cxRdns";
   const CLOSED_PROGRAM = "(fermée)";
 
   let inFlight = false;
@@ -33,7 +34,7 @@
 
   const rate = (bps) => (bps > 0 ? `${fmtBytes(bps)}/s` : "—");
 
-  /** GeoLite stores a French name. The visible label follows the sidebar language. */
+  /** The DB-IP data gives a French name. The visible label follows the sidebar language. */
   function countryName(code, fallback) {
     const iso = String(code || "").toUpperCase();
     if (!/^[A-Z]{2}$/.test(iso)) return fallback || "";
@@ -239,7 +240,8 @@
     }
     inFlight = true;
     try {
-      const res = await a.conn_stats($("cxRdns").checked);
+      // The shell decides reverse DNS from the saved setting (off by default); the argument is ignored.
+      const res = await a.conn_stats(false);
       if (!res || !res.ok) return;
       last = res;
       evaluateAlerts(res);
@@ -303,12 +305,41 @@
     }
   }
 
+  /** Host names (reverse DNS): off by default, saved by the shell in settings.json. */
+  async function wireReverseDns() {
+    const box = $("cxRdns");
+    box.checked = false;
+    const a = api();
+    if (!a || !a.get_reverse_dns_pref) {
+      box.disabled = true;
+      return;
+    }
+    box.addEventListener("change", async () => {
+      const want = box.checked;
+      try {
+        const res = await a.set_reverse_dns_pref(want);
+        if (!res || !res.ok) box.checked = !want;
+      } catch (_) {
+        box.checked = !want;
+      }
+      refresh();
+    });
+    try {
+      let pref = await a.get_reverse_dns_pref();
+      const legacy = localStorage.getItem(LEGACY_PREF_RDNS);
+      if (pref && pref.ok && !pref.set && legacy === "1") pref = await a.set_reverse_dns_pref(true);
+      if (legacy !== null) localStorage.removeItem(LEGACY_PREF_RDNS);
+      box.checked = !!(pref && pref.ok && pref.reverseDns === true);
+    } catch (_) {
+      box.checked = false;
+    }
+  }
+
   function boot() {
     const saved = localStorage.getItem(PREF_THRESHOLD);
     if (saved !== null) $("cxThreshold").value = saved;
-    $("cxRdns").checked = localStorage.getItem(PREF_RDNS) !== "0";
     $("cxThreshold").addEventListener("change", () => localStorage.setItem(PREF_THRESHOLD, $("cxThreshold").value));
-    $("cxRdns").addEventListener("change", () => localStorage.setItem(PREF_RDNS, $("cxRdns").checked ? "1" : "0"));
+    wireReverseDns();
     $("cxBlImport").addEventListener("click", () => blacklistAction("import_blacklist"));
     let blArmed = false;
     let blTimer = 0;

@@ -9,3 +9,5 @@ build-dir/
 .mypy_cache/
 .ruff_cache/
 .pytest_cache/
+# DB-IP Lite databases: fetched at build time by flatpak-builder, or by tools/fetch_geo.py for a source checkout
+data/geo/*.mmdb

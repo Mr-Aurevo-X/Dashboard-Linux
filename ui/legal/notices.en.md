@@ -6,7 +6,7 @@ Full third-party list with the texts they require: `THIRD_PARTY_NOTICES.md` in t
 
 Shipped with Dashboard:
 - Outfit and JetBrains Mono fonts (SIL Open Font License 1.1), files and license text under ui/fonts
-- GeoLite2 Country and ASN data (MaxMind). This product includes GeoLite2 data created by MaxMind, available from https://www.maxmind.com. Terms: https://www.maxmind.com/en/geolite/eula
+- DB-IP Lite Country and ASN data. IP Geolocation by DB-IP (https://db-ip.com): the country and operator data is DB-IP Lite, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 
 Provided by the Flatpak GNOME runtime, not bundled:
 - Python (PSF License), PyGObject, GTK 4 and GLib (LGPL-2.1-or-later), WebKitGTK (LGPL-2.1 and BSD-2-Clause)

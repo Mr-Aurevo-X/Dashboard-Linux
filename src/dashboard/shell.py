@@ -31,7 +31,7 @@ _LOCAL_METHODS = (
     "import_blacklist", "window_minimize", "window_toggle_maximize", "window_close",
     "window_start_drag", "window_start_resize", "get_window_bounds", "set_window_bounds",
     "get_update_check_pref", "set_update_check_pref", "get_suite_language", "set_suite_language",
-    "check_latest_release", "open_release_page", "get_about_local_paths", "get_legal_document",
+    "get_reverse_dns_pref", "set_reverse_dns_pref", "check_latest_release", "open_release_page", "get_about_local_paths", "get_legal_document",
     "open_support_url", "list_crypto_donations", "copy_crypto_address", "copy_repo_url", "copy_about_path",
 )
 _AGENT_METHODS = tuple(sorted(Api.METHODS - {"import_blacklist_text"}))
@@ -288,7 +288,7 @@ class DashboardWindow(Gtk.ApplicationWindow):
         except (ValueError, KeyError, TypeError):
             return
         if method in _AGENT_METHODS:
-            self.agent.send(req_id, method, args)
+            self.agent.send(req_id, method, prefs.agent_args(method, args))
         elif method in _LOCAL_METHODS:
             try:
                 result = getattr(self, f"_local_{method}")(req_id, *args)
@@ -345,6 +345,12 @@ class DashboardWindow(Gtk.ApplicationWindow):
 
     def _local_set_update_check_pref(self, _req_id: int, enabled: bool = True) -> dict:
         return release_notice.set_pref(bool(enabled))
+
+    def _local_get_reverse_dns_pref(self, _req_id: int) -> dict:
+        return prefs.reverse_dns_view()
+
+    def _local_set_reverse_dns_pref(self, _req_id: int, enabled: bool = False) -> dict:
+        return prefs.set_reverse_dns(enabled is True)
 
     def _local_get_suite_language(self, _req_id: int) -> dict:
         return {"ok": True, "language": prefs.language()}

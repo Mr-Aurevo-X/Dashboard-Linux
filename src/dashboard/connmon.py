@@ -3,7 +3,7 @@
 # Author: Mr-Aurevo-X | https://github.com/Mr-Aurevo-X
 
 """Connection monitor: sock_diag socket tables (per-connection TCP byte counters, no packet capture)
-+ GeoLite2 + reverse DNS + IP blacklist."""
++ DB-IP Lite country/ASN + optional reverse DNS + IP blacklist."""
 from __future__ import annotations
 
 import ipaddress
@@ -198,7 +198,7 @@ class ConnectionMonitor:
             rows[key] = {"state": r["state"], "pid": pid, "uid": r["uid"], "rx": r["rx"], "tx": r["tx"]}
         return rows
 
-    def stats(self, resolve: bool = True) -> dict:
+    def stats(self, resolve: bool = False) -> dict:
         with self._lock:
             now = time.monotonic()
             dt = now - self._prev_t if self._prev_t else 0.0

@@ -120,7 +120,7 @@ class Api:
         except (TypeError, ValueError) as exc:
             return {"ok": False, "error": str(exc)}
 
-    def conn_stats(self, resolve: bool = True) -> dict:
+    def conn_stats(self, resolve: bool = False) -> dict:
         try:
             res = self._monitor().stats(bool(resolve))
             res["k9"] = False

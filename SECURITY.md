@@ -27,7 +27,7 @@ Dashboard from your session.** In scope:
   outside the bundled UI;
 - the host agent's RPC (`src/dashboard/agent.py`, method allow-list in
   `src/dashboard/api.py`), `kill_process` and `open_drive`;
-- the parsers of untrusted data: GeoLite2 `.mmdb` files, the imported
+- the parsers of untrusted data: DB-IP Lite `.mmdb` files, the imported
   blocklist, reverse DNS names, netlink replies, `/proc` and sysfs text;
 - the optional update check (`src/dashboard/release_notice.py`).
 

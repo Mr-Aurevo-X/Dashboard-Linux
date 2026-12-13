@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Author: Mr-Aurevo-X | https://github.com/Mr-Aurevo-X
 
-"""Dashboard preferences on this machine: language and the optional GitHub check."""
+"""Dashboard preferences on this machine: language, the optional GitHub check and the optional reverse DNS."""
 from __future__ import annotations
 
 import json
@@ -43,6 +43,29 @@ def update_check_enabled() -> bool:
 def set_update_check(enabled: bool) -> dict[str, Any]:
     write_settings_merge({"checkGithubUpdates": bool(enabled)})
     return {"ok": True, "checkGithubUpdates": bool(enabled), "path": str(settings_path())}
+
+
+def reverse_dns_enabled() -> bool:
+    """Opt-in: reverse DNS sends the remote IPs to the user's DNS server, so a missing key means off
+    (including settings written before 0.8.2, when the option lived in the UI and defaulted to on)."""
+    return read_settings().get("reverseDns") is True
+
+
+def reverse_dns_view() -> dict[str, Any]:
+    settings = read_settings()
+    return {"ok": True, "reverseDns": settings.get("reverseDns") is True, "set": "reverseDns" in settings}
+
+
+def set_reverse_dns(enabled: bool) -> dict[str, Any]:
+    write_settings_merge({"reverseDns": bool(enabled)})
+    return {"ok": True, "reverseDns": bool(enabled), "path": str(settings_path())}
+
+
+def agent_args(method: str, args: list) -> list:
+    """The shell owns the reverse DNS choice: conn_stats never resolves unless the user turned it on."""
+    if method == "conn_stats":
+        return [reverse_dns_enabled()]
+    return args
 
 
 def language() -> str:

@@ -6,7 +6,7 @@ Liste complète des composants tiers avec les textes qu’ils exigent : `THIRD_P
 
 Fournis avec Dashboard :
 - Polices Outfit et JetBrains Mono (SIL Open Font License 1.1), fichiers et texte de licence dans ui/fonts
-- Données GeoLite2 Country et ASN (MaxMind). This product includes GeoLite2 data created by MaxMind, available from https://www.maxmind.com. Conditions : https://www.maxmind.com/en/geolite/eula
+- Données DB-IP Lite Country et ASN. IP Geolocation by DB-IP (https://db-ip.com) : les données de pays et d’opérateur sont DB-IP Lite, sous licence CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 
 Fournis par le runtime Flatpak GNOME, non inclus :
 - Python (licence PSF), PyGObject, GTK 4 et GLib (LGPL-2.1 ou ultérieure), WebKitGTK (LGPL-2.1 et BSD-2-Clause)

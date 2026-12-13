@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Author: Mr-Aurevo-X | https://github.com/Mr-Aurevo-X
 
-"""Minimal read-only MaxMind DB (.mmdb) reader — enough for GeoLite2 Country / ASN lookups."""
+"""Minimal read-only reader for the MaxMind DB file format (.mmdb), enough for DB-IP Lite Country / ASN lookups.
+
+Pure file reads: no network access."""
 from __future__ import annotations
 
 import mmap
@@ -154,41 +156,67 @@ class Reader:
         raise MmdbError(f"unsupported data type {kind}")
 
 
+_OPEN_ERRORS = (OSError, MmdbError, ValueError, KeyError, IndexError, struct.error, UnicodeError)
+COUNTRY_DB = "dbip-country-lite.mmdb"
+ASN_DB = "dbip-asn-lite.mmdb"
+
+
+def _open_reader(path: Path) -> Reader | None:
+    """None when the database is missing, empty, or unreadable."""
+    try:
+        if not path.is_file() or path.stat().st_size < 16:
+            return None
+        return Reader(path)
+    except _OPEN_ERRORS:
+        return None
+
+
 class Geo:
-    """Country + ASN lookups (GeoLite2), cached per IP."""
+    """Country + ASN lookups (DB-IP Lite, bundled at build time), cached per IP. Missing databases stay unavailable."""
 
     def __init__(self, data_dir: Path) -> None:
-        country = data_dir / "GeoLite2-Country.mmdb"
-        asn = data_dir / "GeoLite2-ASN.mmdb"
-        self._country = Reader(country) if country.is_file() else None
-        self._asn = Reader(asn) if asn.is_file() else None
+        self._country = _open_reader(data_dir / COUNTRY_DB)
+        self._asn = _open_reader(data_dir / ASN_DB)
         self.lookup = lru_cache(maxsize=8192)(self._lookup)
 
     @property
     def available(self) -> bool:
         return self._country is not None or self._asn is not None
 
+    @staticmethod
+    def _record(reader: Reader | None, packed_ip: bytes) -> dict:
+        if reader is None:
+            return {}
+        try:
+            found = reader.lookup(packed_ip)
+        except _OPEN_ERRORS:
+            return {}
+        return found if isinstance(found, dict) else {}
+
     def _lookup(self, packed_ip: bytes) -> tuple[str, str, str]:
         """(iso_code, country name FR, 'Org (ASn)')"""
         code = name = org = ""
-        if self._country is not None:
-            rec = self._country.lookup(packed_ip) or {}
-            c = rec.get("country") or rec.get("registered_country") or {}
-            code = c.get("iso_code", "")
-            names = c.get("names", {})
-            name = names.get("fr") or names.get("en", "")
-        if self._asn is not None:
-            rec = self._asn.lookup(packed_ip) or {}
-            if rec.get("autonomous_system_number"):
-                org = f'{rec.get("autonomous_system_organization", "")} (AS{rec["autonomous_system_number"]})'.strip()
+        rec = self._record(self._country, packed_ip)
+        country = rec.get("country") or rec.get("registered_country") or {}
+        if isinstance(country, dict):
+            code = str(country.get("iso_code", "") or "")
+            names = country.get("names", {})
+            if isinstance(names, dict):
+                name = str(names.get("fr") or names.get("en", "") or "")
+        rec = self._record(self._asn, packed_ip)
+        if rec.get("autonomous_system_number"):
+            org = f'{rec.get("autonomous_system_organization", "")} (AS{rec["autonomous_system_number"]})'.strip()
         return code, name, org
 
 
 if __name__ == "__main__":
+    # Build-time self-check (the Flatpak manifest runs it): the bundled databases must answer.
     import socket
     import sys
 
     geo = Geo(Path(sys.argv[1]))
-    for ip in ("8.8.8.8", "142.250.179.110", "185.220.101.47", "2a02:a03f:aedb:ad01::1", "192.168.1.1"):
+    for ip in ("8.8.8.8", "1.1.1.1", "2001:4860:4860::8888", "192.168.1.1"):
         fam = socket.AF_INET6 if ":" in ip else socket.AF_INET
         print(ip, geo.lookup(socket.inet_pton(fam, ip)))
+    code, _, org = geo.lookup(socket.inet_aton("8.8.8.8"))
+    sys.exit(0 if code == "US" and "(AS15169)" in org else 1)

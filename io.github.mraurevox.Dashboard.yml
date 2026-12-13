@@ -22,7 +22,11 @@ modules:
       - cp -a src/dashboard /app/lib/dashboard
       - find /app/lib/dashboard -name __pycache__ -prune -exec rm -rf {} +
       - cp -a ui /app/share/dashboard/ui
-      - cp -a data/geo /app/share/dashboard/data/geo
+      # IP geolocation: DB-IP Lite (CC BY 4.0), pinned below by URL + sha256, unpacked at build time.
+      - mkdir -p /app/share/dashboard/data/geo
+      - gunzip -c dbip-country-lite-2026-12.mmdb.gz > /app/share/dashboard/data/geo/dbip-country-lite.mmdb
+      - gunzip -c dbip-asn-lite-2026-12.mmdb.gz > /app/share/dashboard/data/geo/dbip-asn-lite.mmdb
+      - PYTHONPATH=/app/lib python3 -m dashboard.mmdb /app/share/dashboard/data/geo
       - install -Dm644 data/crypto_donations.json /app/share/dashboard/data/crypto_donations.json
       - install -Dm644 VERSION /app/share/dashboard/VERSION
       - install -Dm644 -t /app/share/licenses/io.github.mraurevox.Dashboard LICENSE NOTICE THIRD_PARTY_NOTICES.md TRADEMARK.md
@@ -46,3 +50,10 @@ modules:
           - .pytest_cache
           - Dashboard.flatpak
           - tests
+          - data/geo
+      - type: file
+        url: https://download.db-ip.com/free/dbip-country-lite-2026-12.mmdb.gz
+        sha256: 377db6bea7629904eace4bfc84291d1bf9008bc05c71a1b24af2ffa37b10c521
+      - type: file
+        url: https://download.db-ip.com/free/dbip-asn-lite-2026-12.mmdb.gz
+        sha256: 40a9148609ed5ac359333ef25ded3c15d96ec81f5a54379e2b656c35f56fb83f

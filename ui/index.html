@@ -166,9 +166,10 @@
           <span class="input-unit"><input type="number" id="cxThreshold" min="0" max="10000" step="1" value="10" /><em>Mo/s</em></span>
         </label>
         <label class="check">
-          <input type="checkbox" id="cxRdns" checked />
+          <input type="checkbox" id="cxRdns" aria-describedby="cxRdnsHint" />
           <span data-i18n="cxRdns">Noms d'hôtes (DNS inverse)</span>
         </label>
+        <p class="privacy-note" id="cxRdnsHint" data-i18n="cxRdnsHint">Désactivé par défaut. Activé, envoie les adresses IP de vos connexions à votre serveur DNS.</p>
         <div class="field">
           <span class="kicker"><span data-i18n="cxBlacklist">Liste noire</span> <b id="cxBlCount">0</b> <span data-i18n="cxIp">IP</span></span>
           <div class="btn-pair">
@@ -188,7 +189,7 @@
           <button type="button" class="hub-lang-seg is-active" data-lang="fr" aria-pressed="true">FR</button>
           <button type="button" class="hub-lang-seg" data-lang="en" aria-pressed="false">EN</button>
         </div>
-        <p class="privacy-note" data-i18n="privacyNote">Local. La case ci-dessous est le seul appel GitHub (lecture, pas de téléchargement). Le DNS inverse de l’onglet Connexions utilise le résolveur du système s’il est activé.</p>
+        <p class="privacy-note" data-i18n="privacyNote">Local. La case ci-dessous est le seul appel GitHub (lecture, pas de téléchargement). Le DNS inverse de l’onglet Connexions (désactivé par défaut) utilise le résolveur du système.</p>
         <div class="hub-support">
           <p class="hub-support-note" data-i18n="supportNote">Si le boulot te plaît, un café — sinon profite.</p>
           <div class="hub-support-links">
@@ -421,7 +422,7 @@
         <header class="page-header">
           <h2 data-i18n="cxTitle">Connexions</h2>
           <p id="cxMeta" data-i18n="cxReading">Analyse des connexions…</p>
-          <p class="cx-credit">This product includes GeoLite Data created by MaxMind, available from https://www.maxmind.com.</p>
+          <p class="cx-credit" data-i18n="cxCredit">Pays et opérateur : IP Geolocation by DB-IP (db-ip.com), CC BY 4.0</p>
         </header>
         <div class="cx-banner" id="cxBanner" hidden role="status"></div>
         <div class="cx-kpis">
@@ -468,7 +469,8 @@
       <ul class="legal-strip">
         <li data-i18n="aboutLocal">Pas de télémétrie vers Mr-Aurevo-X.</li>
         <li data-i18n="aboutOn">Case cochée : une lecture GitHub Latest au démarrage, sans téléchargement.</li>
-        <li data-i18n="aboutOff">Case décochée : cet appel n’a pas lieu. Le DNS inverse des Connexions, s’il est activé, utilise le résolveur du système.</li>
+        <li data-i18n="aboutOff">Case décochée : cet appel n’a pas lieu. Le DNS inverse des Connexions (désactivé par défaut) utilise le résolveur du système.</li>
+        <li data-i18n="aboutGeo">Pays et opérateur : IP Geolocation by DB-IP (https://db-ip.com), données DB-IP Lite sous licence CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).</li>
       </ul>
       <label class="about-toggle">
         <input type="checkbox" id="aboutChkUpdates" />
