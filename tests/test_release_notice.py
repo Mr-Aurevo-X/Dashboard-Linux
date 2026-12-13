@@ -27,8 +27,17 @@ class ReleaseTests(unittest.TestCase):
     def test_shipped_version(self) -> None:
         self.assertEqual(read_version(), "0.8.0")
 
-    def test_settings_roundtrip(self) -> None:
+    def test_update_check_is_opt_in(self) -> None:
+        self.assertFalse(prefs.update_check_enabled(), "first launch: no GitHub call")
+        prefs.write_settings_merge({"language": "fr"})
+        self.assertFalse(prefs.update_check_enabled(), "older settings.json without the key stay off")
+        self.assertTrue(release_notice.check_latest()["skipped"])
+        self.assertIs(release_notice.pref_view()["checkGithubUpdates"], False)
+        prefs.set_update_check(True)
         self.assertTrue(prefs.update_check_enabled())
+
+    def test_settings_roundtrip(self) -> None:
+        self.assertFalse(prefs.update_check_enabled())
         prefs.set_language("en")
         prefs.set_update_check(False)
         self.assertEqual(prefs.language(), "en")

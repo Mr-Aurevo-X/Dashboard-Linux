@@ -16,7 +16,7 @@ Keep copyright notices and source headers. Do not remove About / legal text.
 
 ## 2. No updates guaranteed
 
-Dashboard is delivered as a standalone program. The publisher has no obligation to ship future versions, fixes, or maintenance. There is no automatic download or install. If the option is on, Dashboard may say at startup that a GitHub release is newer, with a link to that release page. You install a newer build yourself.
+Dashboard is delivered as a standalone program. The publisher has no obligation to ship future versions, fixes, or maintenance. There is no automatic download or install. If the option is on (it is off by default), Dashboard may say at startup that a GitHub release is newer, with a link to that release page. You install a newer build yourself.
 
 ## 3. As is
 

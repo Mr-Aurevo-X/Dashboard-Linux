@@ -16,7 +16,7 @@ Conserver les mentions de copyright et les en-têtes source. Ne pas retirer les 
 
 ## 2. Aucune mise à jour garantie
 
-Dashboard est livré comme un programme autonome. L’éditeur n’a aucune obligation de fournir des versions futures, correctifs ou une maintenance. Il n’y a pas de téléchargement ni d’installation automatiques. Si l’option est activée, Dashboard peut afficher au démarrage qu’une release GitHub est plus récente, avec un lien vers la page de cette release. Une nouvelle version se prend à la main.
+Dashboard est livré comme un programme autonome. L’éditeur n’a aucune obligation de fournir des versions futures, correctifs ou une maintenance. Il n’y a pas de téléchargement ni d’installation automatiques. Si l’option est activée (elle est désactivée par défaut), Dashboard peut afficher au démarrage qu’une release GitHub est plus récente, avec un lien vers la page de cette release. Une nouvelle version se prend à la main.
 
 ## 3. En l’état
 

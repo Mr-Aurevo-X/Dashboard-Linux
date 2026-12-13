@@ -205,7 +205,7 @@
     try {
       const pref = bridge.get_update_check_pref ? await bridge.get_update_check_pref() : null;
       if (pref) {
-        setUpdateBoxes(pref.checkGithubUpdates !== false);
+        setUpdateBoxes(pref.checkGithubUpdates === true);
         if (pref.repoUrl) $("aboutRepoUrl").value = pref.repoUrl;
       }
     } catch (_) {}
@@ -278,7 +278,7 @@
     if (bridge && bridge.get_update_check_pref) {
       bridge.get_update_check_pref().then((pref) => {
         if (!pref) return;
-        setUpdateBoxes(pref.checkGithubUpdates !== false);
+        setUpdateBoxes(pref.checkGithubUpdates === true);
         window.DashI18n.setLang(pref.language === "en" ? "en" : "fr");
       }).catch(() => {});
     }

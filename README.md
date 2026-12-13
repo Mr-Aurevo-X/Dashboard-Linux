@@ -42,7 +42,7 @@ Utilise le Python de l'hôte si WebKitGTK 6 est installé (`webkitgtk-6.0` sur A
 
 L’interface se traduit depuis la barre (FR | EN). La préférence est dans le dossier de données de Dashboard (`settings.json`), sur cette machine.
 
-Si la case est cochée, le programme lit la dernière release de `Mr-Aurevo-X/Dashboard-Linux-Releases` (GET seulement, pas de téléchargement) et affiche un bandeau. Le dépôt de releases est privé tant que le Flatpak 0.8.0 n’est pas testé : l’appel répond alors une erreur et aucun bandeau ne s’affiche. AMD et Intel sont lus par le noyau (DRM : `amdgpu`, `i915`, `xe`). NVIDIA passe par NVML. Ce n’est pas le code LibreHardwareMonitor de la version Windows.
+La case est décochée par défaut : aucun appel réseau tant qu'on ne la coche pas. Si elle est cochée, le programme lit la dernière release de `Mr-Aurevo-X/Dashboard-Linux-Releases` (GET seulement, pas de téléchargement) et affiche un bandeau. Le dépôt de releases est privé tant que le Flatpak 0.8.0 n’est pas testé : l’appel répond alors une erreur et aucun bandeau ne s’affiche. AMD et Intel sont lus par le noyau (DRM : `amdgpu`, `i915`, `xe`). NVIDIA passe par NVML. Ce n’est pas le code LibreHardwareMonitor de la version Windows.
 
 ## Architecture
 
@@ -61,7 +61,7 @@ noms PCI), NVML pour NVIDIA, UDisks2 pour SMART, netlink `sock_diag` pour les co
 | Permission | Pourquoi |
 | --- | --- |
 | `--talk-name=org.freedesktop.Flatpak` | lance l'agent sur l'hôte (`flatpak-spawn --host`). Dans le bac à sable, l'espace de PID isolé ne montre que les processus de l'app. |
-| `--share=network` | DNS inverse des connexions (l'agent hôte n'en a pas besoin). |
+| `--share=network` | vérification GitHub des releases (case À propos, faite par la fenêtre dans le bac à sable) et DNS inverse de l'agent de secours. L'agent hôte n'en dépend pas. |
 | `--device=dri`, `wayland`, `fallback-x11`, `ipc` | affichage WebKit. |
 | `--system-talk-name=org.freedesktop.UDisks2` | SMART en mode de secours (agent dans le bac à sable si l'hôte n'a pas `python3` ≥ 3.10 ; il ne voit alors que ses propres processus et volumes). |
 

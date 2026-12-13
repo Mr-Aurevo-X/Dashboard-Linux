@@ -197,7 +197,7 @@
         </div>
         <button type="button" class="btn small ghost" id="btnAbout" data-i18n="aboutBtn">À propos</button>
         <label class="check update-check">
-          <input type="checkbox" id="chkGithubUpdates" checked />
+          <input type="checkbox" id="chkGithubUpdates" />
           <span data-i18n="chkUpdates">Vérifier les mises à jour</span>
         </label>
         <p class="copyright">Copyright © 2026 Mr-Aurevo-X<br /><span id="version">v—</span></p>
@@ -470,10 +470,10 @@
         <li data-i18n="aboutOff">Case décochée : cet appel n’a pas lieu. Le DNS inverse des Connexions, s’il est activé, utilise le résolveur du système.</li>
       </ul>
       <label class="about-toggle">
-        <input type="checkbox" id="aboutChkUpdates" checked />
+        <input type="checkbox" id="aboutChkUpdates" />
         <span data-i18n="aboutChk">Vérifier les nouvelles versions sur GitHub</span>
       </label>
-      <p class="about-note" id="aboutUpdateHint" data-i18n="aboutHint">Quand c’est activé : un appel API GitHub au démarrage (lecture seule). La préférence reste sur cette machine, dans les données Dashboard.</p>
+      <p class="about-note" id="aboutUpdateHint" data-i18n="aboutHint">Désactivé par défaut. Quand c’est activé : un appel API GitHub au démarrage (lecture seule). La préférence reste sur cette machine, dans les données Dashboard.</p>
       <div class="about-repo" data-i18n-aria="aboutRepoAria" aria-label="Dépôt GitHub">
         <label class="about-repo-label" for="aboutRepoUrl" data-i18n="aboutRepo">Repo GitHub (releases)</label>
         <div class="about-repo-row">

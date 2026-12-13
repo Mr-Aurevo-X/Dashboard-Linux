@@ -36,10 +36,8 @@ def write_settings_merge(patch: dict[str, Any]) -> dict[str, Any]:
 
 
 def update_check_enabled() -> bool:
-    value = read_settings().get("checkGithubUpdates")
-    if value is None:
-        return True
-    return bool(value)
+    """Opt-in: no GitHub call until the user ticks the box (missing key = off, including older settings)."""
+    return read_settings().get("checkGithubUpdates") is True
 
 
 def set_update_check(enabled: bool) -> dict[str, Any]:
