@@ -54,6 +54,22 @@ class HwmonTests(unittest.TestCase):
         self.assertAlmostEqual(by_chip[("nct6775", "Voltage")]["value"], 1.104)
         self.assertFalse(any(s["chip"] == "nct6775" and s["type"] == "Temperature" for s in sensors))
 
+    def test_duplicate_labels_are_told_apart(self) -> None:
+        """nct6687 on MSI boards labels temp3 and temp7 both "Thermistor 15"."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _write(root, {
+                "hwmon4/name": "nct6687\n",
+                "hwmon4/temp3_input": "96500\n", "hwmon4/temp3_label": "Thermistor 15\n",
+                "hwmon4/temp5_input": "42000\n", "hwmon4/temp5_label": "Thermistor 16\n",
+                "hwmon4/temp7_input": "70000\n", "hwmon4/temp7_label": "Thermistor 15\n",
+            })
+            with mock.patch.object(hwsensors, "_HWMON", root):
+                hw = hwsensors.HardwareMonitor()
+                hw.refresh()
+                names = {s["name"]: s["value"] for s in hw._sensors}  # noqa: SLF001
+        self.assertEqual(names, {"Thermistor 15 (temp3)": 96.5, "Thermistor 16": 42.0, "Thermistor 15 (temp7)": 70.0})
+
     def test_missing_hwmon(self) -> None:
         with mock.patch.object(hwsensors, "_HWMON", Path("/nonexistent/hwmon")):
             hw = hwsensors.HardwareMonitor()

@@ -59,8 +59,11 @@ class ProbeApp(DashboardApp):
         GLib.timeout_add(SETTLE_MS, self._start)
 
     def _start(self) -> bool:
+        # boot() restores the saved tab once the bridge is ready: wait until the page has a selected tab
+        # and settle once more, or that restore can override the probe's first click.
         self._web.evaluate_javascript(_ERRORS_JS, -1, None, None, None, None, None)
-        return self._next()
+        GLib.timeout_add(SETTLE_MS, self._next)
+        return GLib.SOURCE_REMOVE
 
     def _next(self) -> bool:
         if not self._queue:
