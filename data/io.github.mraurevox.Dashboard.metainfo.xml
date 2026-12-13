@@ -19,6 +19,7 @@
       Flatpak, que le bureau soit GNOME, KDE ou un compositeur Wayland.
     </p>
   </description>
+  <url type="homepage">https://github.com/Mr-Aurevo-X/Dashboard-Linux-Releases</url>
   <launchable type="desktop-id">io.github.mraurevox.Dashboard.desktop</launchable>
   <content_rating type="oars-1.1"/>
   <releases>

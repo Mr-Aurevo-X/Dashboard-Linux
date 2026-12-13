@@ -15,8 +15,35 @@ from gi.repository import GLib
 
 from dashboard.shell import DashboardApp
 
-TABS = ("cpu", "gpu", "memory", "fans", "storage", "network", "connections")
+TABS = ("cpu", "gpu", "memory", "fans", "storage", "battery", "network", "connections")
 SETTLE_MS = 3500
+# About dialog, legal documents and FR/EN switch; the saved language is restored afterwards.
+_EXTRA_JS = """
+(async () => {
+  const api = window.pywebview.api;
+  const out = {};
+  out.version = (await api.get_version()).version;
+  const lang = (await api.get_suite_language()).language;
+  out.legal = {};
+  for (const doc of ["terms", "privacy", "mentions", "notices"])
+    for (const l of ["fr", "en"]) out.legal[`${doc}.${l}`] = (await api.get_legal_document(doc, l)).ok;
+  out.paths = (await api.get_about_local_paths()).paths;
+  out.donations = (await api.list_crypto_donations()).assets.length;
+  document.getElementById("btnAbout").click();
+  await new Promise((r) => setTimeout(r, 500));
+  out.aboutOpen = document.getElementById("aboutDialog").open;
+  out.repoUrl = document.getElementById("aboutRepoUrl").value;
+  document.getElementById("aboutDialog").close();
+  document.querySelector('.hub-lang-seg[data-lang="en"]').click();
+  await new Promise((r) => setTimeout(r, 500));
+  out.enTabs = [...document.querySelectorAll(".mode-tab")].map((b) => b.textContent.trim()).join(" | ");
+  document.querySelector(`.hub-lang-seg[data-lang="${lang}"]`).click();
+  await new Promise((r) => setTimeout(r, 300));
+  out.restoredLang = (await api.get_suite_language()).language;
+  return JSON.stringify(out, null, 1);
+})()
+"""
+
 _ERRORS_JS = """
 window.__probeErrors = [];
 window.addEventListener("error", (e) => window.__probeErrors.push(String(e.message)));
@@ -37,7 +64,8 @@ class ProbeApp(DashboardApp):
 
     def _next(self) -> bool:
         if not self._queue:
-            self._eval("JSON.stringify(window.__probeErrors)", "erreurs JS", quit_after=True)
+            self._web.call_async_javascript_function("return await " + _EXTRA_JS.strip() + ";",
+                                                     -1, None, None, None, None, self._extra_done, None)
             return GLib.SOURCE_REMOVE
         tab = self._queue.pop(0)
         self._eval(f'document.querySelector(\'.mode-tab[data-tab="{tab}"]\').click(); "ok"', None)
@@ -48,6 +76,14 @@ class ProbeApp(DashboardApp):
         self._eval("document.querySelector('main, body').innerText.replace(/\\n{2,}/g, '\\n')", tab)
         GLib.timeout_add(200, self._next)
         return GLib.SOURCE_REMOVE
+
+    def _extra_done(self, web, res, _data) -> None:
+        try:
+            text = web.call_async_javascript_function_finish(res).to_string()
+        except GLib.Error as exc:
+            text = f"<{exc.message}>"
+        print(f"===== à propos / légal / langue =====\n{text}\n", flush=True)
+        self._eval("JSON.stringify(window.__probeErrors)", "erreurs JS", quit_after=True)
 
     def _eval(self, js: str, title: str | None, quit_after: bool = False) -> None:
         def done(web, res, _data) -> None:

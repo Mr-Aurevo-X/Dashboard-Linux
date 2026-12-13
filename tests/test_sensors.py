@@ -268,6 +268,15 @@ class BridgeContractTests(unittest.TestCase):
         self.assertEqual({m for m in Api.METHODS if not callable(getattr(Api, m, None))}, set())
 
 
+class GpuSourceTests(unittest.TestCase):
+    def test_every_card_names_its_linux_source(self) -> None:
+        """The UI shows "LibreHardwareMonitor" when `source` is missing: every card must carry nvml or drm."""
+        res = Api().sys_stats("gpu")
+        self.assertTrue(res["ok"], res.get("error"))
+        for card in res["gpu"]["gpus"]:
+            self.assertIn(card.get("source"), {"nvml", "drm"}, card.get("name"))
+
+
 class LegalDocTests(unittest.TestCase):
     def test_traversal_rejected(self) -> None:
         for name, lang in (("../../VERSION", "fr"), ("terms", "../fr"), ("terms/../privacy", "fr")):
