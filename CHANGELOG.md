@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.2 (2026-12-13)
+
+- IP geolocation: DB-IP Lite Country and ASN (CC BY 4.0) replace MaxMind GeoLite2. The databases are fetched from `download.db-ip.com` when the Flatpak is built (URL and SHA-256 pinned in the manifest) and are no longer stored in the repository. The app makes no new network call. Attribution in About, the Connections tab, `THIRD_PARTY_NOTICES.md` and the README.
+- Reverse DNS (host names in the Connections tab) is now **off by default**. When you turn it on, it sends the IP addresses of your connections to your DNS server. Existing settings that never changed this option are now off. The choice is saved in `settings.json` and enforced by the app window, not only by the page.
+- Terms: Belgian law, subject to the mandatory consumer protection rules of the user's country (same wording in `TERMS.md` and in the app).
+
 ## 0.8.1 (2026-12-13)
 
 - Licence: GPL-3.0-or-later (previously PolyForm Noncommercial; 0.7.0 and earlier stay under PolyForm). Legal files aligned with the Windows Dashboard; licences installed in `/app/share/licenses/io.github.mraurevox.Dashboard`.

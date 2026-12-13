@@ -25,7 +25,20 @@ class ReleaseTests(unittest.TestCase):
         self.assertFalse(release_notice.is_remote_newer("v0.7.0", "0.8.0"))
 
     def test_shipped_version(self) -> None:
-        self.assertEqual(read_version(), "0.8.1")
+        self.assertEqual(read_version(), "0.8.2")
+
+    def test_version_is_consistent(self) -> None:
+        import re
+
+        import dashboard
+
+        root = Path(__file__).resolve().parents[1]
+        version = read_version()
+        self.assertEqual(dashboard.__version__, version)
+        meta = (root / "data" / "io.github.mraurevox.Dashboard.metainfo.xml").read_text(encoding="utf-8")
+        self.assertEqual(re.search(r'<release version="([^"]+)"', meta).group(1), version)
+        changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertEqual(re.search(r"^## (\S+)", changelog, re.M).group(1), version)
 
     def test_update_check_is_opt_in(self) -> None:
         self.assertFalse(prefs.update_check_enabled(), "first launch: no GitHub call")
