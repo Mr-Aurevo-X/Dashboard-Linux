@@ -212,6 +212,12 @@
     }
   }
 
+  /** CSS colour from the host: only #hex / rgb() / hsl() of digits, else a neutral default. */
+  const safeColor = (c) => {
+    const s = String(c ?? "").trim();
+    return /^#[0-9a-f]{3,8}$/i.test(s) || /^(rgb|hsl)a?\(\s*[\d.]+%?(\s*[, ]\s*[\d.]+%?){2}(\s*[,/]\s*[\d.]+%?)?\s*\)$/i.test(s) ? s : "#8a8f98";
+  };
+
   const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
   /** KPI tiles: items = [{ id, label, i18n, color }] → creates once, then update by id. */
@@ -220,7 +226,7 @@
       .map((k) => {
         const label = k.i18n ? t(k.i18n) : k.label;
         const attr = k.i18n ? ` data-i18n="${esc(k.i18n)}"` : "";
-        return `<div class="cx-kpi" style="--c:${k.color}"><span${attr}>${esc(label)}</span><b data-k="${k.id}">—</b></div>`;
+        return `<div class="cx-kpi" style="--c:${esc(safeColor(k.color))}"><span${attr}>${esc(label)}</span><b data-k="${esc(k.id)}">—</b></div>`;
       })
       .join("");
     return (id, text) => {
@@ -266,7 +272,7 @@
   }
 
   window.Dash = {
-    $, api, esc, t, numFixed, fmtBytes, fmtBits, fmtNum, fmtPct, fmtMHz, fmtDuration, fmtTemp, fmtVolt, colorAt, heatAt, cssVar,
+    $, api, esc, t, numFixed, fmtBytes, fmtBits, fmtNum, fmtPct, fmtMHz, fmtDuration, fmtTemp, fmtVolt, colorAt, heatAt, cssVar, safeColor,
     gaugeMarkup, setSegments, setReadout, drawChart, kpiTiles, specList, toast, isPrivate, priv, bootPrivacy,
   };
 })();

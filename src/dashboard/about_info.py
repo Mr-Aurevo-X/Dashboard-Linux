@@ -108,7 +108,7 @@ def donation_address(asset_id: str) -> dict[str, Any]:
         return {"ok": False, "error": "actif refusé"}
     for item in _catalog():
         if item["id"] == asset_id:
-            return {"ok": True, "id": asset_id, "address": item["address"]}
+            return {"ok": True, "id": asset_id, "address": item["address"], "symbol": item["symbol"], "network": item["network"]}
     return {"ok": False, "error": "actif inconnu"}
 
 

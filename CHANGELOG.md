@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.3 (2026-12-21)
+
+- **Export a diagnostic** (bottom bar): saves a `.json` report of what the app sees on this PC (DMI model, hwmon chips and their raw files, DRM cards, NVML return codes, the sensors and GPUs shown), to send when a value is missing or wrong. No serial number, UUID, `unique_id`, user name, home path or host name: these are left out or replaced by `<redacted>`. You choose where to save; the folder opens afterwards.
+- GPU: shared memory (GTT on amdgpu) gets its own tile and spec row.
+- Connections: the K-9 button is gone (K-9 is not published).
+- Interface: every value from the system (process names, GPU names, addresses, colours) is escaped before it reaches the page.
+- Window: resize edges, maximised state and centred dialogs, as on Windows.
+- Wording: "Plage de travail" (FR), "Legal notice" and "Notices" (EN); unused texts removed.
+- Crypto tips: same window as the Windows app (asset, network and address).
+
 ## 0.8.2 (2026-12-13)
 
 - IP geolocation: DB-IP Lite Country and ASN (CC BY 4.0) replace MaxMind GeoLite2. The databases are fetched from `download.db-ip.com` when the Flatpak is built (URL and SHA-256 pinned in the manifest) and are no longer stored in the repository. The app makes no new network call. Attribution in About, the Connections tab, `THIRD_PARTY_NOTICES.md` and the README.

@@ -1303,12 +1303,6 @@
   flex: 1;
 }
 
-.k9-btn {
-  margin: 0 0.35rem;
-  border-color: rgba(176, 107, 255, 0.5);
-  color: #cdb2ff;
-}
-
 /* ===== CPU / RAM ===== */
 .perf-side {
   align-items: stretch;

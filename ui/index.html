@@ -177,7 +177,6 @@
             <button type="button" class="btn small ghost" id="cxBlClear" data-i18n="cxClear" data-i18n-title="cxClearTitle" title="Vider la liste noire — un second clic confirme">Vider</button>
           </div>
         </div>
-        <button type="button" class="btn small k9-btn" id="cxOpenK9" data-i18n="cxOpenK9" hidden>Ouvrir K-9 (analyse complète)</button>
       </section>
       <label class="check" data-tab-panel="network" hidden>
         <input type="checkbox" id="netVirtual" />
@@ -197,6 +196,7 @@
             <button type="button" class="hub-support-btn" data-support="crypto" data-i18n="supportCrypto" data-i18n-title="supportCrypto" title="Dons crypto">Dons crypto</button>
           </div>
         </div>
+        <button type="button" class="btn small ghost" id="btnDiag" data-i18n="diagBtn" data-i18n-title="diagTitle" title="Crée un rapport (.json) des capteurs vus sur ce PC, à envoyer quand une valeur manque ou paraît fausse. Aucun nom d’utilisateur, nom de PC, numéro de série ni adresse IP.">Exporter un diagnostic</button>
         <button type="button" class="btn small ghost" id="btnAbout" data-i18n="aboutBtn">À propos</button>
         <label class="check update-check">
           <input type="checkbox" id="chkGithubUpdates" />
@@ -522,6 +522,7 @@
   <script src="network.js"></script>
   <script src="connections.js"></script>
   <script src="support-crypto.js"></script>
+  <script src="diagnostic.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

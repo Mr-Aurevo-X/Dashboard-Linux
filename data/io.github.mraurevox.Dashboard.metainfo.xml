@@ -23,6 +23,11 @@
   <launchable type="desktop-id">io.github.mraurevox.Dashboard.desktop</launchable>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.8.3" date="2026-12-21">
+      <description>
+        <p>Nouveau bouton « Exporter un diagnostic » : un rapport .json des capteurs vus sur ce PC, à envoyer quand une valeur manque ou paraît fausse, sans numéro de série, nom d'utilisateur ni nom de machine. Mémoire partagée du GPU affichée. Bouton K-9 retiré.</p>
+      </description>
+    </release>
     <release version="0.8.2" date="2026-12-13">
       <description>
         <p>Pays et opérateur des connexions : bases DB-IP Lite (CC BY 4.0), intégrées au paquet. Noms d'hôtes (DNS inverse) désactivés par défaut : activés, ils envoient les adresses IP de vos connexions à votre serveur DNS. Conditions : droit belge, sous réserve des règles impératives de protection des consommateurs du pays de l'utilisateur.</p>

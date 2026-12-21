@@ -269,7 +269,7 @@ class BridgeContractTests(unittest.TestCase):
         self.assertEqual(self.local - self.handlers, set())
 
     def test_ui_calls_are_exposed(self) -> None:
-        exposed = self.local | (Api.METHODS - {"import_blacklist_text"})
+        exposed = self.local | (Api.METHODS - {"import_blacklist_text", "diagnostic_report"})
         called: set[str] = set()
         for js in (_ROOT / "ui").glob("*.js"):
             text = js.read_text(encoding="utf-8")
@@ -279,6 +279,13 @@ class BridgeContractTests(unittest.TestCase):
             called -= set(re.findall(r'typeof (?:a|api\(\)|bridge)\.([a-z_]+) !== "function"', text))
         self.assertTrue(called)
         self.assertEqual(called - exposed, set())
+
+    def test_shell_only_agent_methods_stay_hidden(self) -> None:
+        """The page saves a diagnostic through the shell's dialog, never by asking the agent for the raw report."""
+        text = (_ROOT / "src" / "dashboard" / "shell.py").read_text(encoding="utf-8")
+        m = re.search(r"^_AGENT_METHODS = tuple\(sorted\(Api\.METHODS - \{([^}]*)\}\)\)", text, re.M)
+        self.assertIsNotNone(m)
+        self.assertEqual(set(re.findall(r'"([a-z_]+)"', m.group(1))), {"import_blacklist_text", "diagnostic_report"})
 
     def test_agent_methods_exist(self) -> None:
         self.assertEqual({m for m in Api.METHODS if not callable(getattr(Api, m, None))}, set())

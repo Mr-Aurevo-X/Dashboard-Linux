@@ -108,6 +108,32 @@ class _Nvml:
             return None
         return out.value
 
+    def rc(self, fn: str, handle, *args) -> int | None:
+        """Return code of one NVML query (0 = success), or None when the driver lacks the call."""
+        func = getattr(self.lib, fn, None)
+        if func is None:
+            return None
+        out = ctypes.c_uint(0)
+        return int(func(handle, *args, ctypes.byref(out)))
+
+    def diagnostic(self) -> dict:
+        out: dict[str, Any] = {"loaded": bool(self.lib), "init": self.ok, "count": len(self.handles)}
+        if not self.ok:
+            return out
+        out["driver"] = self.text("nvmlSystemGetDriverVersion")
+        out["devices"] = [
+            {
+                "name": self.text("nvmlDeviceGetName", h),
+                "power_rc": self.rc("nvmlDeviceGetPowerUsage", h),
+                "power_limit_rc": self.rc("nvmlDeviceGetEnforcedPowerLimit", h),
+                "temp_rc": self.rc("nvmlDeviceGetTemperature", h, _TEMP_GPU),
+                "fan_rc": self.rc("nvmlDeviceGetFanSpeed", h),
+                "fans": self.uint("nvmlDeviceGetNumFans", h),
+            }
+            for h in self.handles
+        ]
+        return out
+
     def text(self, fn: str, handle=None, size: int = 96) -> str:
         buf = ctypes.create_string_buffer(size)
         func = getattr(self.lib, fn, None)
@@ -298,6 +324,9 @@ class _DrmCard:
             "mem_ctrl": read_int(self.dev / "mem_busy_percent"),
             "vram_total": read_int(self.dev / "mem_info_vram_total") or 0,
             "vram_used": read_int(self.dev / "mem_info_vram_used") or 0,
+            # GTT: system RAM the GPU maps, what Windows calls shared GPU memory (amdgpu only).
+            "vram_shared_total": read_int(self.dev / "mem_info_gtt_total") or 0,
+            "vram_shared_used": read_int(self.dev / "mem_info_gtt_used"),
             "temp": round(temp / 1000) if temp else None,
             "power_w": power / 1e6 if power else None,
             "power_limit_w": cap / 1e6 if cap else None,
@@ -398,6 +427,11 @@ class GpuSampler:
         self._drm_static = [c.static() for c in self._drm]
         self._fdinfo = _FdInfo()
         self._energy_base: dict[int, int] = {}
+
+    def diagnostic(self) -> dict:
+        """What NVML answered on this PC, return codes included, for the hardware diagnostic."""
+        with self._lock:
+            return self._nvml.diagnostic()
 
     def sample(self, detailed: bool, names: dict[int, str]) -> dict:
         with self._lock:

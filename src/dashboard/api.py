@@ -13,6 +13,7 @@ from dashboard import (
     battery,
     connmon,
     cpu,
+    diagnostic,
     drives,
     gpu,
     hwsensors,
@@ -29,7 +30,8 @@ _KEEP = ("pid", "name", "cpu", "private_ws", "working_set", "threads", "handles"
 class Api:
     METHODS = frozenset({
         "list_drives", "disk_io", "net_stats", "system_info", "sys_stats", "kill_process", "conn_stats",
-        "close_connection", "import_blacklist_text", "clear_blacklist", "open_k9", "open_drive", "get_version",
+        "close_connection", "import_blacklist_text", "clear_blacklist", "open_drive", "get_version",
+        "diagnostic_report",
     })
 
     def __init__(self) -> None:
@@ -114,6 +116,28 @@ class Api:
         except Exception as exc:  # noqa: BLE001
             return {"ok": False, "error": str(exc)}
 
+    def diagnostic_report(self) -> dict:
+        """The scrubbed hardware report; the shell asks where to save it and writes it."""
+        try:
+            hw = self._hw
+            hw.refresh()
+            gpus = self._gpu.sample(False, {}).get("gpus", [])
+            fans = hw.fans()
+            sensors = hw.sensors()
+            report = diagnostic.build(
+                version=read_version(),
+                hw_status=hw.status(),
+                sensors=sensors,
+                nvml=self._gpu.diagnostic(),
+                published_gpus=gpus,
+                fans=fans,
+                battery=battery.sample(),
+                hidden=diagnostic.secrets(),
+            )
+            return {"ok": True, "report": report, "sensors": len(sensors), "gpus": len(gpus), "fans": len(fans)}
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": str(exc)}
+
     def kill_process(self, pid: int, name: str) -> dict:
         try:
             return procs.terminate(int(pid), str(name))
@@ -122,9 +146,7 @@ class Api:
 
     def conn_stats(self, resolve: bool = False) -> dict:
         try:
-            res = self._monitor().stats(bool(resolve))
-            res["k9"] = False
-            return res
+            return self._monitor().stats(bool(resolve))
         except Exception as exc:  # noqa: BLE001
             return {"ok": False, "error": str(exc)}
 
@@ -146,9 +168,6 @@ class Api:
             return {"ok": True, "count": 0}
         except OSError as exc:
             return {"ok": False, "error": str(exc)}
-
-    def open_k9(self) -> dict:
-        return {"ok": False, "error": "K-9 n'existe pas sous Linux"}
 
     def open_drive(self, letter: str = "") -> dict:
         key = str(letter or "")

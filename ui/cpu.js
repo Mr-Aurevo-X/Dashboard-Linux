@@ -79,10 +79,10 @@
     grid.innerHTML = [...byCore.entries()]
       .sort((a, b) => a[0] - b[0])
       .map(([core, g]) =>
-        `<div class="core-group${g.kind ? ` kind-${g.kind.toLowerCase()}` : ""}">` +
-        `<div class="core-head">${esc(D.t("coreHead", { n: core }))}${g.kind ? ` <em>${g.kind}</em>` : ""}</div>` +
+        `<div class="core-group${g.kind ? ` kind-${esc(g.kind.toLowerCase())}` : ""}">` +
+        `<div class="core-head">${esc(D.t("coreHead", { n: core }))}${g.kind ? ` <em>${esc(g.kind)}</em>` : ""}</div>` +
         `<div class="core-threads">${g.ids.sort((a, b) => a - b).map((id) =>
-          `<div class="core" data-id="${id}"><div class="core-fill"></div><b>—</b><span>CPU ${id}</span><small></small></div>`
+          `<div class="core" data-id="${esc(id)}"><div class="core-fill"></div><b>—</b><span>CPU ${esc(id)}</span><small></small></div>`
         ).join("")}</div></div>`
       )
       .join("");
@@ -110,7 +110,7 @@
   function renderCores(cores) {
     if (!coreEls.size) {
       $("cpuCores").innerHTML = cores
-        .map((k) => `<div class="core" data-id="${k.id}"><div class="core-fill"></div><b>—</b><span>CPU ${k.id}</span><small></small></div>`)
+        .map((k) => `<div class="core" data-id="${esc(k.id)}"><div class="core-fill"></div><b>—</b><span>CPU ${esc(k.id)}</span><small></small></div>`)
         .join("");
       coreEls = new Map([...$("cpuCores").querySelectorAll(".core")].map((el) => [Number(el.dataset.id), el]));
     }
@@ -131,7 +131,7 @@
     }
     const armed = armedPid === p.pid;
     return (
-      `<button type="button" class="cx-kill${armed ? " is-armed" : ""}" data-pid="${p.pid}" data-name="${esc(p.name)}"` +
+      `<button type="button" class="cx-kill${armed ? " is-armed" : ""}" data-pid="${esc(p.pid)}" data-name="${esc(p.name)}"` +
       ` title="${esc(D.t("killTitle", { name: p.name, pid: p.pid }))}">${esc(armed ? D.t("confirm") : D.t("kill"))}</button>`
     );
   }
@@ -140,9 +140,9 @@
     lastProcs = list;
     $("cpuProcs").innerHTML = list
       .map((p) =>
-        `<tr><td>${esc(p.name)}</td><td class="mono num">${p.pid}</td>` +
+        `<tr><td>${esc(p.name)}</td><td class="mono num">${esc(p.pid)}</td>` +
         `<td class="bar-cell"><div class="mini-bar"><i style="width:${Math.min(100, p.cpu * 4).toFixed(1)}%;--c:${colorAt(p.cpu / 25)}"></i></div><span class="mono">${fmtPct(p.cpu, 1)}</span></td>` +
-        `<td class="mono num">${fmtBytes(p.private_ws)}</td><td class="mono num">${fmtNum(p.threads)}</td><td class="mono num">${fmtNum(p.handles)}</td>` +
+        `<td class="mono num">${fmtBytes(p.private_ws)}</td><td class="mono num">${esc(fmtNum(p.threads))}</td><td class="mono num">${esc(fmtNum(p.handles))}</td>` +
         `<td>${killButton(p)}</td></tr>`
       )
       .join("") || '<tr><td colspan="7" class="muted">—</td></tr>';

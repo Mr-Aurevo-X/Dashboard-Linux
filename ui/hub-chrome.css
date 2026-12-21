@@ -270,11 +270,30 @@ body.pcd-embed .hub-resize-edges {
   display: none;
 }
 
-.hub-resize-edge.n { top: 8px; left: 20px; right: 20px; height: 10px; cursor: ns-resize; }
-.hub-resize-edge.s { bottom: 8px; left: 20px; right: 20px; height: 10px; cursor: ns-resize; }
-.hub-resize-edge.e { top: 20px; right: 8px; bottom: 20px; width: 10px; cursor: ew-resize; }
-.hub-resize-edge.w { top: 20px; left: 8px; bottom: 20px; width: 10px; cursor: ew-resize; }
-.hub-resize-edge.nw { top: 4px; left: 4px; width: 18px; height: 18px; cursor: nwse-resize; }
-.hub-resize-edge.ne { top: 4px; right: 4px; width: 18px; height: 18px; cursor: nesw-resize; }
-.hub-resize-edge.sw { bottom: 4px; left: 4px; width: 18px; height: 18px; cursor: nesw-resize; }
-.hub-resize-edge.se { bottom: 4px; right: 4px; width: 18px; height: 18px; cursor: nwse-resize; }
+/* Edges hug the window border. The window buttons start 8px from the top and the
+   right (28px buttons centred in the 44px bar): the edges stop before them, or a
+   click on MIN / MAX / CLOSE, or a double-click on the bar, would start a resize. */
+.hub-resize-edge.n { top: 0; left: 8px; right: 8px; height: 6px; cursor: ns-resize; }
+.hub-resize-edge.s { bottom: 0; left: 8px; right: 8px; height: 6px; cursor: ns-resize; }
+.hub-resize-edge.e { top: 8px; right: 0; bottom: 8px; width: 6px; cursor: ew-resize; }
+.hub-resize-edge.w { top: 8px; left: 0; bottom: 8px; width: 6px; cursor: ew-resize; }
+.hub-resize-edge.nw { top: 0; left: 0; width: 8px; height: 8px; cursor: nwse-resize; }
+.hub-resize-edge.ne { top: 0; right: 0; width: 8px; height: 8px; cursor: nesw-resize; }
+.hub-resize-edge.sw { bottom: 0; left: 0; width: 8px; height: 8px; cursor: nesw-resize; }
+.hub-resize-edge.se { bottom: 0; right: 0; width: 8px; height: 8px; cursor: nwse-resize; }
+
+/* Maximised: no resize edges (the bar keeps its whole height for double-click). */
+body.win-maximized .hub-resize-edges {
+  display: none !important;
+}
+
+/* Dialogs (About, donations): the "* { margin: 0 }" reset removes the browser's
+   centring. Centre them again, in the area under the title bar. */
+dialog:modal {
+  margin: auto;
+}
+
+body.frameless:not(.pcd-embed) dialog:modal {
+  inset: var(--hub-titlebar-h) 0 0 0;
+  max-height: calc(100% - var(--hub-titlebar-h) - 24px);
+}

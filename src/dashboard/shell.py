@@ -24,17 +24,18 @@ from gi.repository import Gdk, Gio, GLib, Gtk, WebKit  # noqa: E402
 
 from dashboard import agent  # noqa: E402
 from dashboard.api import Api  # noqa: E402
-from dashboard import about_info, prefs, release_notice  # noqa: E402
+from dashboard import about_info, diagnostic, prefs, release_notice  # noqa: E402
 from dashboard.paths import APP_ID, ui_dir, user_dir  # noqa: E402
 
 _LOCAL_METHODS = (
-    "import_blacklist", "window_minimize", "window_toggle_maximize", "window_close",
+    "import_blacklist", "export_diagnostic", "window_minimize", "window_toggle_maximize", "window_close",
     "window_start_drag", "window_start_resize", "get_window_bounds", "set_window_bounds",
     "get_update_check_pref", "set_update_check_pref", "get_suite_language", "set_suite_language",
     "get_reverse_dns_pref", "set_reverse_dns_pref", "check_latest_release", "open_release_page", "get_about_local_paths", "get_legal_document",
     "open_support_url", "list_crypto_donations", "copy_crypto_address", "copy_repo_url", "copy_about_path",
 )
-_AGENT_METHODS = tuple(sorted(Api.METHODS - {"import_blacklist_text"}))
+# Only the shell calls these: the page goes through import_blacklist / export_diagnostic and their file dialogs.
+_AGENT_METHODS = tuple(sorted(Api.METHODS - {"import_blacklist_text", "diagnostic_report"}))
 _EDGES = {
     "top": Gdk.SurfaceEdge.NORTH, "bottom": Gdk.SurfaceEdge.SOUTH,
     "left": Gdk.SurfaceEdge.WEST, "right": Gdk.SurfaceEdge.EAST,
@@ -44,6 +45,7 @@ _EDGES = {
 _BACKGROUND = "#030304"
 _RESTART_DELAY_MS = 1000
 _BLACKLIST_MAX_BYTES = 16 * 1024 * 1024
+_DIAGNOSTIC_MAX_BYTES = 8 * 1024 * 1024
 _FAST_CRASH_S = 5.0
 _MAX_FAST_CRASHES = 3
 
@@ -53,12 +55,14 @@ _BRIDGE_JS = """
   const pending = new Map();
   let seq = 0;
   // Every tab polls again only once its previous call settled: never leave a call hanging.
+  // A file dialog waits for the user: give it ten minutes instead of thirty seconds.
+  const slow = new Set(["import_blacklist", "export_diagnostic"]);
   const call = (method, args) => new Promise((resolve) => {
     const id = ++seq;
     const timer = setTimeout(() => {
       pending.delete(id);
       resolve({ ok: false, error: "délai dépassé" });
-    }, 30000);
+    }, slow.has(method) ? 600000 : 30000);
     pending.set(id, (result) => { clearTimeout(timer); resolve(result); });
     window.webkit.messageHandlers.dashboard.postMessage(JSON.stringify({ id, method, args }));
   });
@@ -269,6 +273,8 @@ class DashboardWindow(Gtk.ApplicationWindow):
             self.web.connect("context-menu", lambda *_: True)
         self.set_child(self.web)
 
+        # Agent replies the shell handles before the page sees them, by request id.
+        self._after: dict[int, object] = {}
         self.agent = AgentLink(self._reply)
         self.agent.start()
         self.connect("close-request", self._on_close)
@@ -277,6 +283,10 @@ class DashboardWindow(Gtk.ApplicationWindow):
     # --- bridge -------------------------------------------------------------------------------------------
 
     def _reply(self, req_id: int, result) -> None:
+        after = self._after.pop(req_id, None)
+        if after is not None:
+            after(result)
+            return
         # ASCII-only JSON is a valid JS expression (no raw U+2028/U+2029); NaN/Infinity are JS literals too.
         payload = json.dumps({"id": req_id, "result": result})
         self.web.evaluate_javascript(f"window.__dashboardReply({payload})", -1, None, None, None, None, None)
@@ -491,6 +501,54 @@ class DashboardWindow(Gtk.ApplicationWindow):
             self._reply(req_id, {"ok": False, "error": exc.message})
             return
         self.agent.send(req_id, "import_blacklist_text", [bytes(data).decode("utf-8", errors="ignore")])
+
+
+    def _local_export_diagnostic(self, req_id: int) -> dict | None:
+        dialog = Gtk.FileDialog(title="Exporter un diagnostic", modal=True, initial_name=diagnostic.default_name())
+        reports = Gtk.FileFilter(name="Diagnostic JSON (*.json)")
+        reports.add_pattern("*.json")
+        filters = Gio.ListStore.new(Gtk.FileFilter)
+        filters.append(reports)
+        dialog.set_filters(filters)
+        dialog.save(self, None, self._on_diagnostic_picked, req_id)
+        return None
+
+    def _on_diagnostic_picked(self, dialog: Gtk.FileDialog, res: Gio.AsyncResult, req_id: int) -> None:
+        try:
+            file = dialog.save_finish(res)
+        except GLib.Error:
+            self._reply(req_id, {"ok": False, "cancelled": True})
+            return
+        if file is None:
+            self._reply(req_id, {"ok": False, "cancelled": True})
+            return
+        self._after[req_id] = lambda result: self._write_diagnostic(req_id, file, result)
+        self.agent.send(req_id, "diagnostic_report", [])
+
+    def _write_diagnostic(self, req_id: int, file: Gio.File, result) -> None:
+        if not isinstance(result, dict) or not result.get("ok") or not isinstance(result.get("report"), dict):
+            error = result.get("error") if isinstance(result, dict) else ""
+            self._reply(req_id, {"ok": False, "error": error or "rapport indisponible"})
+            return
+        data = json.dumps(result["report"], ensure_ascii=False, indent=2, default=str).encode("utf-8")
+        if len(data) > _DIAGNOSTIC_MAX_BYTES:
+            self._reply(req_id, {"ok": False, "error": "rapport trop volumineux"})
+            return
+        try:
+            file.replace_contents(data, None, False, Gio.FileCreateFlags.REPLACE_DESTINATION, None)
+        except GLib.Error as exc:
+            self._reply(req_id, {"ok": False, "error": exc.message})
+            return
+        launcher = getattr(Gtk, "FileLauncher", None)
+        if launcher is not None:
+            try:
+                launcher.new(file).open_containing_folder(self, None, None, None)
+            except (GLib.Error, TypeError):
+                pass
+        self._reply(req_id, {
+            "ok": True, "path": file.get_path() or file.get_uri(), "bytes": len(data),
+            "sensors": result.get("sensors", 0), "gpus": result.get("gpus", 0), "fans": result.get("fans", 0),
+        })
 
 
 class DashboardApp(Gtk.Application):

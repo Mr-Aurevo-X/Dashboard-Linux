@@ -100,6 +100,14 @@
 
     ensureApi().catch(() => {});
 
+    // Maximised (button, double-click, Win+Up or snap): hide the resize edges.
+    const syncMaximized = () => {
+      const max = window.outerWidth >= screen.availWidth && window.outerHeight >= screen.availHeight;
+      document.body.classList.toggle("win-maximized", max);
+    };
+    window.addEventListener("resize", syncMaximized);
+    syncMaximized();
+
     document.getElementById("winMin")?.addEventListener("click", () => call("window_minimize"));
     document.getElementById("winMax")?.addEventListener("click", () => call("window_toggle_maximize"));
     document.getElementById("winClose")?.addEventListener("click", () => call("window_close"));

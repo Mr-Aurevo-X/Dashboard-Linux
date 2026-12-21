@@ -2,7 +2,7 @@
  * Copyright (C) 2026 Mr-Aurevo-X
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
-/* Connections tab (K-9 mechanics): programs, countries, services, live connection table, alerts. */
+/* Connections tab: programs, countries, services, live connection table, alerts. */
 (function () {
   "use strict";
 
@@ -117,7 +117,7 @@
     }
     const armed = armedKey === connKey(c) ? " is-armed" : "";
     return (
-      `<button type="button" class="cx-kill${armed}" data-lport="${c.local_port}" data-remote="${esc(c.remote)}" data-rport="${c.rport}"` +
+      `<button type="button" class="cx-kill${armed}" data-lport="${esc(c.local_port)}" data-remote="${esc(c.remote)}" data-rport="${esc(c.rport)}"` +
       ` title="${esc(t("cutTitle", { prog: c.program, remote: priv(c.remote), port: c.rport }))}">${esc(armed ? t("confirm") : t("cut"))}</button>`
     );
   }
@@ -160,13 +160,13 @@
         (c) =>
           `<tr class="${c.flagged ? "is-flagged" : ""}${c.rx_bps + c.tx_bps > 16384 ? " is-active" : ""}">` +
           `<td><span class="prog-dot" style="--c:${hashColor(c.program)}"></span>${esc(c.program === CLOSED_PROGRAM ? t("closedProg") : c.program)}<small>${esc(c.pid)}</small></td>` +
-          `<td><span class="proto ${c.proto}">${c.proto.toUpperCase()}</span></td>` +
-          `<td class="mono"><span class="sensitive">${esc(c.remote)}</span><small>:${c.rport}</small></td>` +
+          `<td><span class="proto ${esc(c.proto)}">${esc(String(c.proto).toUpperCase())}</span></td>` +
+          `<td class="mono"><span class="sensitive">${esc(c.remote)}</span><small>:${esc(c.rport)}</small></td>` +
           `<td class="ellip" title="${esc(isPrivate() ? c.asn : [c.host, c.asn].filter(Boolean).join("\n"))}">` +
           `${c.host && !isPrivate() ? `<span class="sensitive">${esc(c.host)}</span>` : esc(c.asn || "—")}</td>` +
           `<td>${c.country ? `<span class="cc" title="${esc(countryName(c.country, c.country_name))}">${esc(c.country)}</span>` : "—"}</td>` +
           `<td>${esc(c.service || "—")}</td>` +
-          `<td><span class="state s-${(c.state || "").toLowerCase()}">${esc(c.state || "—")}</span></td>` +
+          `<td><span class="state s-${esc((c.state || "").toLowerCase())}">${esc(c.state || "—")}</span></td>` +
           `<td class="mono num rx">${rate(c.rx_bps)}</td>` +
           `<td class="mono num tx">${rate(c.tx_bps)}</td>` +
           `<td>${closeButton(c)}</td>` +
@@ -208,7 +208,7 @@
       $("cxTopPrograms"),
       res.programs,
       (p) => p.rx_bps + p.tx_bps + p.conns,
-      (p) => `<b>${esc(p.name === CLOSED_PROGRAM ? t("closedProg") : p.name)}</b> <small class="muted">×${p.conns}</small>`,
+      (p) => `<b>${esc(p.name === CLOSED_PROGRAM ? t("closedProg") : p.name)}</b> <small class="muted">×${esc(p.conns)}</small>`,
       (p) => `↓ ${rate(p.rx_bps)} · ↑ ${rate(p.tx_bps)}`
     );
     topList(
@@ -246,7 +246,6 @@
       last = res;
       evaluateAlerts(res);
       $("cxBlCount").textContent = res.blacklist?.count ?? 0;
-      $("cxOpenK9").hidden = !res.k9;
       renderAlerts();
       if (visible) render(res);
     } catch (_) {
@@ -363,10 +362,6 @@
       }
       disarmClear();
       blacklistAction("clear_blacklist");
-    });
-    $("cxOpenK9").addEventListener("click", async () => {
-      const res = await api().open_k9();
-      if (res && !res.ok) toast(`K-9 : ${res.error}`, "remove");
     });
     $("cxSearch").addEventListener("input", () => last && renderTable(last.connections));
     $("cxRows").addEventListener("click", (e) => {

@@ -7,7 +7,7 @@
   "use strict";
 
   const D = window.Dash;
-  const { $, esc, fmtBytes, fmtNum, fmtPct, colorAt, cssVar } = D;
+  const { $, esc, fmtBytes, fmtNum, fmtPct, colorAt, cssVar, safeColor } = D;
 
   const HISTORY = 60;
   const COMPOSITION = [
@@ -70,10 +70,10 @@
         `<div class="dimm-head"><strong>${esc(D.t("gb", { n: Math.round(m.size_mb / 1024) }))}</strong><span>${esc(m.type)} ${esc(m.form)}</span></div>` +
         `<p class="dimm-slot">${esc(title)}</p>` +
         '<dl class="spec-list compact">' +
-        `<div><dt>${esc(D.t("speed"))}</dt><dd>${speed ? `${speed} MT/s` : "—"}${m.rated ? ` <em class="warn">/ ${m.rated}</em>` : ""}</dd></div>` +
+        `<div><dt>${esc(D.t("speed"))}</dt><dd>${speed ? `${esc(speed)} MT/s` : "—"}${m.rated ? ` <em class="warn">/ ${esc(m.rated)}</em>` : ""}</dd></div>` +
         `<div><dt>${esc(D.t("brand"))}</dt><dd>${esc(m.manufacturer || "—")}</dd></div>` +
         `<div><dt>${esc(D.t("part"))}</dt><dd>${esc(m.part || "—")}</dd></div>` +
-        `<div><dt>${esc(D.t("ranks"))}</dt><dd>${m.rank || "—"}</dd></div>` +
+        `<div><dt>${esc(D.t("ranks"))}</dt><dd>${esc(m.rank || "—")}</dd></div>` +
         `<div><dt>${esc(D.t("voltage"))}</dt><dd>${m.voltage_mv ? `${D.numFixed(m.voltage_mv / 1000, 2)} V` : "—"}</dd></div>` +
         `<div><dt>${esc(D.t("width"))}</dt><dd>${m.data_width ? esc(D.t("bits", { n: m.data_width })) : "—"}</dd></div>` +
         `<div><dt>${esc(D.t("temp"))}</dt><dd data-dimm-temp>—</dd></div>` +
@@ -93,11 +93,11 @@
       value: m.composition[c.key] || 0,
     })).filter((c) => c.value > 0);
     $("memBar").innerHTML = parts
-      .map((c) => `<i style="flex:${c.value};--c:${c.color}" title="${esc(c.label)} : ${fmtBytes(c.value)}"></i>`)
+      .map((c) => `<i style="flex:${Number(c.value) || 0};--c:${esc(safeColor(c.color))}" title="${esc(c.label)} : ${fmtBytes(c.value)}"></i>`)
       .join("");
     $("memLegend").innerHTML = parts
       .map((c) =>
-        `<li style="--c:${c.color}" title="${esc(c.hint)}"><i></i><span>${esc(c.label)}</span>` +
+        `<li style="--c:${esc(safeColor(c.color))}" title="${esc(c.hint)}"><i></i><span>${esc(c.label)}</span>` +
         `<b>${fmtBytes(c.value)}</b><small>${fmtPct((c.value / total) * 100, 1)}</small></li>`
       )
       .join("");
@@ -123,7 +123,7 @@
     const top = Math.max(1, ...list.map((p) => p.private_ws));
     $("memProcs").innerHTML = list
       .map((p) =>
-        `<tr><td>${esc(p.name)}</td><td class="mono num">${p.pid}</td>` +
+        `<tr><td>${esc(p.name)}</td><td class="mono num">${esc(p.pid)}</td>` +
         `<td class="bar-cell"><div class="mini-bar"><i style="width:${((p.private_ws / top) * 100).toFixed(1)}%;--c:${colorAt(0.55 + (p.private_ws / top) * 0.3)}"></i></div><span class="mono">${fmtBytes(p.private_ws)}</span></td>` +
         `<td class="mono num">${fmtBytes(p.working_set)}</td><td class="mono num">${fmtPct((p.private_ws / total) * 100, 1)}</td></tr>`
       )
