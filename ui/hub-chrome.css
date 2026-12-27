@@ -129,50 +129,16 @@ body.pcd-embed .hub-resize-edges {
   flex-shrink: 1;
 }
 
-.pcd-nav .brand .mark {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  display: grid;
-  place-items: center;
-  font-size: 0.55rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: #fff;
-  background: linear-gradient(145deg, #ff5a68, #b01f35);
-  box-shadow: 0 0 16px rgba(224, 53, 69, 0.4);
-  flex-shrink: 0;
-  position: relative;
-}
-
-.pcd-nav .brand-title {
-  letter-spacing: -0.01em;
-  font-size: 0.84rem;
-  font-weight: 650;
-  color: #fff;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.35rem;
-}
-
-.pcd-nav .brand-atelier {
-  color: #fff;
-  font-weight: 650;
-}
-
 .pcd-nav .hub-tool-name {
-  margin-left: 0.35rem;
-  padding-left: 0;
-  border-left: 0;
   font-size: 0.84rem;
-  font-weight: 500;
-  color: var(--muted, #8b94a6);
-  letter-spacing: 0;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: #fff;
 }
 
-.pcd-nav .hub-tool-name::before {
-  content: "·";
-  margin-right: 0.35rem;
+.pcd-nav .hub-tool-version {
+  font-size: 0.74rem;
+  font-weight: 500;
   color: var(--muted, #8b94a6);
 }
 

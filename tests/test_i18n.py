@@ -66,5 +66,12 @@ class I18nTests(unittest.TestCase):
         self.assertEqual(sorted(used - keys), [])
 
 
+class UnitTests(unittest.TestCase):
+    def test_no_french_unit_left_in_the_scripts(self) -> None:
+        for path in UI.glob("*.js"):
+            if path.name != "i18n.js":
+                self.assertNotRegex(path.read_text(encoding="utf-8"), r"tr/min|[^/]\bMo/s", path.name)
+
+
 if __name__ == "__main__":
     unittest.main()

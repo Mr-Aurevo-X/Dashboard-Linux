@@ -274,7 +274,11 @@
     wireAbout();
     const bridge = api();
     if (bridge && bridge.get_version) {
-      bridge.get_version().then((r) => r && r.ok && ($("version").textContent = `v${r.version}`));
+      bridge.get_version().then((r) => {
+        if (!r || !r.ok) return;
+        $("version").textContent = `v${r.version}`;
+        $("hubVersion").textContent = r.version;
+      });
     }
     if (bridge && bridge.get_update_check_pref) {
       bridge.get_update_check_pref().then((pref) => {

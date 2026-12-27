@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="author" content="Mr-Aurevo-X" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' 'unsafe-inline' file:; font-src 'self' file:; img-src 'self' data: file:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; frame-ancestors 'none'; worker-src 'none'" />
-  <title>Dashboard — Mr-Aurevo-X</title>
+  <title>Dashboard</title>
   <link rel="stylesheet" href="fonts/fonts.css" />
   <link rel="stylesheet" href="tokens.css" />
   <link rel="stylesheet" href="shell.css" />
@@ -17,10 +17,9 @@
 </head>
 <body class="theme-void-glow">
   <header class="pcd-nav" id="hubTitlebar">
-    <div class="brand pywebview-drag-region" title="Mr-Aurevo-X">
-      <span class="mark" aria-hidden="true">MX</span>
-      <strong class="brand-title"><span class="brand-atelier">Mr-Aurevo-X</span></strong>
-      <span class="hub-tool-name">Dashboard</span>
+    <div class="brand pywebview-drag-region" id="hubBrand">
+      <strong class="hub-tool-name">Dashboard</strong>
+      <span class="hub-tool-version" id="hubVersion"></span>
     </div>
     <div class="nav-spacer pywebview-drag-region" aria-hidden="true"></div>
     <div class="nav-right">
@@ -163,7 +162,7 @@
       <section class="cx-settings" data-tab-panel="connections" hidden data-i18n-aria="cxSettingsAria" aria-label="Réglages connexions">
         <label class="field">
           <span class="kicker" data-i18n="cxThreshold">Seuil d'alerte par programme</span>
-          <span class="input-unit"><input type="number" id="cxThreshold" min="0" max="10000" step="1" value="10" /><em>Mo/s</em></span>
+          <span class="input-unit"><input type="number" id="cxThreshold" min="0" max="10000" step="1" value="10" /><em data-i18n="unitRate">Mo/s</em></span>
         </label>
         <label class="check">
           <input type="checkbox" id="cxRdns" aria-describedby="cxRdnsHint" />
@@ -202,7 +201,7 @@
           <input type="checkbox" id="chkGithubUpdates" />
           <span data-i18n="chkUpdates">Vérifier les mises à jour</span>
         </label>
-        <p class="copyright">Copyright © 2026 Mr-Aurevo-X<br /><span id="version">v—</span></p>
+        <p class="copyright">Copyright © 2026 Mr-Aurevo<br /><span id="version">v—</span></p>
       </div>
     </aside>
 
@@ -467,7 +466,7 @@
       <h3 data-i18n="aboutTitle">À propos — Dashboard</h3>
       <p class="about-intro" data-i18n="aboutIntro">Tableau de bord local : CPU, GPU, RAM, ventilateurs, stockage, batterie, réseau, connexions. Gratuit, sans compte.</p>
       <ul class="legal-strip">
-        <li data-i18n="aboutLocal">Pas de télémétrie vers Mr-Aurevo-X.</li>
+        <li data-i18n="aboutLocal">Pas de télémétrie vers Mr-Aurevo.</li>
         <li data-i18n="aboutOn">Case cochée : une lecture GitHub Latest au démarrage, sans téléchargement.</li>
         <li data-i18n="aboutOff">Case décochée : cet appel n’a pas lieu. Le DNS inverse des Connexions (désactivé par défaut) utilise le résolveur du système.</li>
         <li data-i18n="aboutGeo">Pays et opérateur : IP Geolocation by DB-IP (https://db-ip.com), données DB-IP Lite sous licence CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).</li>
@@ -504,7 +503,7 @@
         <button type="button" class="btn small ghost" data-doc="notices" data-i18n="notices">Notices</button>
       </div>
       <pre class="about-legal-body" id="aboutLegalBody" hidden></pre>
-      <p class="copyright">© 2026 Mr-Aurevo-X</p>
+      <p class="copyright">© 2026 Mr-Aurevo</p>
       <button type="submit" class="btn small" data-i18n="close">Fermer</button>
     </form>
   </dialog>

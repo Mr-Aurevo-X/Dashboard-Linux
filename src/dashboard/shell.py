@@ -25,7 +25,7 @@ from gi.repository import Gdk, Gio, GLib, Gtk, WebKit  # noqa: E402
 from dashboard import agent  # noqa: E402
 from dashboard.api import Api  # noqa: E402
 from dashboard import about_info, diagnostic, prefs, release_notice  # noqa: E402
-from dashboard.paths import APP_ID, ui_dir, user_dir  # noqa: E402
+from dashboard.paths import APP_ID, read_version, ui_dir, user_dir  # noqa: E402
 
 _LOCAL_METHODS = (
     "import_blacklist", "export_diagnostic", "window_minimize", "window_toggle_maximize", "window_close",
@@ -231,7 +231,7 @@ class AgentLink:
 
 class DashboardWindow(Gtk.ApplicationWindow):
     def __init__(self, app: Gtk.Application) -> None:
-        super().__init__(application=app, title="Dashboard")
+        super().__init__(application=app, title=f"Dashboard {read_version()}")
         self.set_icon_name(APP_ID)
         self.set_default_size(1080, 720)
         self.set_size_request(720, 520)
