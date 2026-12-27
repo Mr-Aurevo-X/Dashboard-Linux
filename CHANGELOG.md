@@ -10,6 +10,7 @@
 - Wording: "Plage de travail" (FR), "Legal notice" and "Notices" (EN); unused texts removed.
 - Crypto tips: same window as the Windows app (asset, network and address).
 - English mode: texts from the engine (GPU engines and limits, network adapters, sensors, cache sizes, error messages) and the file dialogs are now in English too.
+- The processor, memory and graphics card names stay in place when you switch language or open About.
 
 ## 0.8.2 (2026-12-13)
 

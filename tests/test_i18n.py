@@ -72,6 +72,17 @@ class UnitTests(unittest.TestCase):
             if path.name != "i18n.js":
                 self.assertNotRegex(path.read_text(encoding="utf-8"), r"tr/min|[^/]\bMo/s", path.name)
 
+    def test_language_change_translates_the_page_only_once(self) -> None:
+        """A second applyDom() after the tabs redraw would put « Processor » back over the processor name."""
+        src = (UI / "app.js").read_text(encoding="utf-8")
+        at = src.index('document.addEventListener("dash:lang"')
+        listener = _block(src, src.index("{", at))
+        self.assertNotIn("applyDom", listener)
+        for name in re.findall(r"\b(\w+)\(", listener):
+            found = re.search(rf"function {name}\([^)]*\) \{{", src)
+            if found:
+                self.assertNotIn("applyDom", _block(src, found.end() - 1), name)
+
 
 if __name__ == "__main__":
     unittest.main()

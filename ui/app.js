@@ -130,7 +130,6 @@
   }
 
   function applyAboutChrome() {
-    window.DashI18n.applyDom();
     if (aboutVer) $("aboutVersion").textContent = tAbout("version", { ver: aboutVer });
   }
 
