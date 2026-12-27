@@ -2,7 +2,7 @@
 
 A local system dashboard for Linux: CPU, GPU, RAM, fans, storage, battery, network and live connections, in one window with the Void Glow theme. Same interface as the Windows Dashboard, rendered by GTK 4 and WebKitGTK. No account, no telemetry.
 
-[![Latest release](https://img.shields.io/github/v/release/Mr-Aurevo-X/Dashboard-Linux?style=flat-square&label=&color=e53935)](https://github.com/Mr-Aurevo-X/Dashboard-Linux/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/MrAurevo/Dashboard-Linux?style=flat-square&label=&color=e53935)](https://github.com/MrAurevo/Dashboard-Linux/releases/latest)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
 ![Platform: Linux (Flatpak)](https://img.shields.io/badge/platform-Linux%20%28Flatpak%29-informational?style=flat-square)
 
@@ -27,7 +27,7 @@ Dashboard reads sensors, it never steers them: no fan speed, clock or voltage is
 
 ## Install (Flatpak)
 
-Linux releases are Flatpak only: download `Dashboard.flatpak` from [Dashboard-Linux](https://github.com/Mr-Aurevo-X/Dashboard-Linux/releases/latest), then install it. Tested on CachyOS; built for any distribution with Flatpak (Mint, Fedora, Ubuntu, Debian, Arch…). Flathub only provides the GNOME runtime.
+Linux releases are Flatpak only: download `Dashboard.flatpak` from [Dashboard-Linux](https://github.com/MrAurevo/Dashboard-Linux/releases/latest), then install it. Tested on CachyOS; built for any distribution with Flatpak (Mint, Fedora, Ubuntu, Debian, Arch…). Flathub only provides the GNOME runtime.
 
 ```sh
 flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
@@ -103,7 +103,7 @@ Sources of the readings, without root: `/proc`, sysfs (cpufreq, hwmon, DRM, powe
 
 ## Support the project
 
-If Dashboard is useful to you, you can support the author: https://github.com/Mr-Aurevo-X#user-content-support. Donations are voluntary, not a license fee, and buy no support, update or right; see [TERMS.md](TERMS.md).
+If Dashboard is useful to you, you can support the author: https://mraurevo.com/#support. Donations are voluntary, not a license fee, and buy no support, update or right; see [TERMS.md](TERMS.md).
 
 ## Security
 
@@ -125,4 +125,4 @@ Dashboard is provided as is, without warranty of any kind. Hardware readings dep
 
 ---
 
-https://mr-aurevo-x.github.io
+https://mraurevo.com
