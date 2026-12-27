@@ -6,6 +6,10 @@ A local system dashboard for Linux: CPU, GPU, RAM, fans, storage, battery, netwo
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
 ![Platform: Linux (Flatpak)](https://img.shields.io/badge/platform-Linux%20%28Flatpak%29-informational?style=flat-square)
 
+![Dashboard: main window](docs/screenshots/dashboard.png)
+
+*Main window. Example screenshot: all the data shown is made up, nothing in it is real.*
+
 ## Features
 
 Dashboard reads sensors, it never steers them: no fan speed, clock or voltage is ever written. It needs no root.
