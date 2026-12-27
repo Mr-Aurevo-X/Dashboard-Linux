@@ -113,6 +113,13 @@ Please report vulnerabilities privately: see [SECURITY.md](SECURITY.md).
 
 Issues are welcome (bugs, ideas); pull requests are not accepted.
 
+## Disclaimer
+
+> [!IMPORTANT]
+> **Provided as is, without warranty of any kind.** You use it at your own risk. To the extent permitted by law, the author is not liable for any damage or loss of data.
+>
+> **The only official downloads are the [releases of this repository](https://github.com/MrAurevo/Dashboard-Linux/releases).** The author is not responsible for copies, modified versions or downloads offered anywhere else.
+
 ## License
 
 Dashboard Linux is free software under the GNU General Public License, version 3 or later: GPL-3.0-or-later, see [LICENSE](LICENSE) and [NOTICE](NOTICE) (unofficial French summary: [LICENSE.fr.md](LICENSE.fr.md)). Third-party components and data are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); name and logo in [TRADEMARK.md](TRADEMARK.md); terms of use in [TERMS.md](TERMS.md).
