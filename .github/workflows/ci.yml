@@ -1,0 +1,56 @@
+# Copyright (C) 2026 Mr-Aurevo-X
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Dashboard Linux CI (Ubuntu 24.04, system Python): Python tests, .desktop and
+# metainfo validation, shell script syntax. It builds no Flatpak (that is done
+# locally with build-flatpak.sh) and publishes nothing.
+
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+# A new commit cancels the run still in progress on the same branch.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Read-only token: no job here writes to the repository.
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      # System Python, not setup-python: only the system one sees GTK and WebKitGTK.
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            python3 python3-pytest python3-gi gir1.2-gtk-4.0 gir1.2-webkit-6.0 \
+            xvfb xauth desktop-file-utils appstream
+      # Without JavaScriptCore the interface texts test would be skipped silently.
+      - name: GTK, WebKitGTK and JavaScriptCore are available
+        run: |
+          /usr/bin/python3 -c 'import gi; [gi.require_version(n, v) for n, v in (("Gtk", "4.0"), ("WebKit", "6.0"), ("JavaScriptCore", "6.0"))]; from gi.repository import Gtk, JavaScriptCore, WebKit'
+      # Expected: 2 skipped (BundledGeoTests). The DB-IP Lite databases are not in the
+      # repository and are not downloaded here; the Flatpak build checks them.
+      - name: Python tests
+        env:
+          GDK_BACKEND: x11
+          GSETTINGS_BACKEND: memory
+        run: xvfb-run -a -s "-screen 0 1280x860x24" /usr/bin/python3 -m pytest -q -rs -p no:cacheprovider tests
+      - name: Desktop entry and metainfo
+        run: |
+          desktop-file-validate data/*.desktop
+          appstreamcli validate --no-net data/*.metainfo.xml
+      - name: Shell script syntax
+        run: |
+          git ls-files -z '*.sh' | xargs -0 -n1 bash -n

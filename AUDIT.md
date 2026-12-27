@@ -21,7 +21,7 @@ Pas de batterie (poste fixe).
 - **Stockage** : 3 volumes, SMART NVMe (vie 97 %, To écrits, heures), débits.
 - **Batterie** : onglet masqué, ce qui est correct puisque le poste n'a pas de batterie. La batterie est testée sur un faux sysfs.
 - **Réseau** : 4 adaptateurs, débits, IPv4/IPv6, MAC, vitesse du lien.
-- **Connexions** : 148 connexions, GeoLite2 (pays et ASN), services, alertes, liste noire.
+- **Connexions** : 148 connexions, pays et ASN (GeoLite2 au moment de l'audit ; DB-IP Lite depuis la 0.8.2), services, alertes, liste noire.
 
 ## 2. Corrigé sur cette branche
 
@@ -60,7 +60,7 @@ Pas de batterie (poste fixe).
 - Nouveaux fichiers, adaptés de la référence `Mr-Aurevo-X/Dashboard` à Linux, Flatpak et XDG :
   - `NOTICE`, `PRIVACY.md`, `SECURITY.md`, `TERMS.md`, `THIRD_PARTY_NOTICES.md`, `TRADEMARK.md` ;
   - `LICENSE.fr.md`, un résumé non officiel sur le modèle de Hub-Systeme.
-- `THIRD_PARTY_NOTICES.md` couvre GeoLite2 (MaxMind, EULA), les polices OFL et le runtime GNOME (Python, PyGObject, GTK, WebKitGTK).
+- `THIRD_PARTY_NOTICES.md` couvre les données DB-IP Lite (CC BY 4.0 ; elles ont remplacé GeoLite2 en 0.8.2), les polices OFL et le runtime GNOME (Python, PyGObject, GTK, WebKitGTK).
 - `ui/legal/*.{fr,en}.md`, les documents affichés dans À propos (CGU, confidentialité, mentions, licences), sont réécrits en GPL. La vérification des mises à jour y est décrite comme opt-in, et les chemins de données comme XDG/Flatpak.
 - En-têtes SPDX passés à `GPL-3.0-or-later` dans tous les fichiers source (py, js, css, html). L'en-tête manquant de `ui/support-crypto.css` a été ajouté.
 - metainfo : `project_license` vaut maintenant `GPL-3.0-or-later`.
@@ -96,7 +96,7 @@ App-id `io.github.mraurevox.Dashboard` : cohérent avec le manifest, le `.deskto
 - **XSS** : sondage des `innerHTML` de l'UI. Les données externes (noms de processus, PTR du DNS inverse, ASN, modèles) passent par `esc()`. Les noms d'hôte PTR sont contrôlés par des tiers : c'est l'entrée la plus sensible, et elle est échappée.
 - **Appels réseau** : il y en a deux, tous deux annoncés.
   - La vérification GitHub (opt-in à présent).
-  - Le **DNS inverse de l'onglet Connexions, coché par défaut** (`#cxRdns`). Il envoie les IP distantes au résolveur du système. C'est annoncé (confidentialité, À propos), mais ce n'est pas strictement « 100 % local » → **décision produit à prendre** (voir section 6).
+  - Le **DNS inverse de l'onglet Connexions** (`#cxRdns`), coché par défaut au moment de l'audit et **désactivé par défaut depuis la 0.8.2** (voir section 6). Activé, il envoie les IP distantes au résolveur du système. C'est annoncé (confidentialité, À propos).
   - Aucune télémétrie.
 
 ## 5. Cohérence

@@ -14,13 +14,16 @@ from typing import Any
 from dashboard.paths import read_version
 from dashboard.prefs import set_update_check, settings_path, update_check_enabled, language as current_language
 
+# The repository moves from the first owner to the second; links under both are valid.
+# The queried address keeps the first one: GitHub redirects it after the move.
+OWNERS = ("Mr-Aurevo-X", "MrAurevo")
 REPO = "Mr-Aurevo-X/Dashboard-Linux"
 REPO_URL = "https://github.com/Mr-Aurevo-X/Dashboard-Linux"
 ASSET_NAME = "Dashboard.flatpak"
 
 _ALLOWED_API_HOSTS = frozenset({"api.github.com"})
-_ALLOWED_RELEASE_HOSTS = frozenset({"github.com", "www.github.com"})
-_ALLOWED_RELEASE_ORGS = frozenset({"mr-aurevo-x"})
+_RELEASE_HOST = "github.com"
+_OWNERS_LOWER = frozenset(owner.lower() for owner in OWNERS)
 _REPO_NAME = "Dashboard-Linux"
 
 
@@ -128,7 +131,8 @@ def check_latest() -> dict[str, Any]:
         return {"ok": False, "updateAvailable": False, "error": str(exc), "local": local, "repo": REPO, "checkGithubUpdates": True}
 
     tag = str(raw.get("tag_name") or "").strip()
-    html = str(raw.get("html_url") or "").strip() or f"{REPO_URL}/releases/latest"
+    page = validate_release_url(str(raw.get("html_url") or ""))
+    html = page["url"] if page["ok"] else f"{REPO_URL}/releases/latest"
     names = [str(item.get("name") or "") for item in (raw.get("assets") or []) if isinstance(item, dict)]
     remote = normalize_version(tag) or tag
     if not remote:
@@ -151,16 +155,16 @@ def check_latest() -> dict[str, Any]:
 def validate_release_url(url: str) -> dict[str, Any]:
     raw = (url or "").strip() or f"{REPO_URL}/releases/latest"
     parsed = urllib.parse.urlparse(raw)
-    host = (parsed.hostname or "").lower()
-    parts = [part for part in (parsed.path or "").split("/") if part]
-    org = parts[0].lower() if parts else ""
-    repo = parts[1] if len(parts) > 1 else ""
+    parts = parsed.path.split("/")  # "", owner, repository, "releases", ...
     if (
         parsed.scheme != "https"
-        or host not in _ALLOWED_RELEASE_HOSTS
-        or org not in _ALLOWED_RELEASE_ORGS
-        or repo != _REPO_NAME
-        or "/releases" not in (parsed.path or "").lower()
+        or parsed.netloc.lower() != _RELEASE_HOST  # exact: no user info, no port
+        or len(parts) < 4
+        or parts[1].lower() not in _OWNERS_LOWER
+        or parts[2] != _REPO_NAME
+        or parts[3] != "releases"
+        or ".." in urllib.parse.unquote(parsed.path)
+        or "\\" in raw
     ):
         return {"ok": False, "error": "release URL rejected"}
     return {"ok": True, "url": raw}

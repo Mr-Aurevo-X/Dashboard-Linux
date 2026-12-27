@@ -58,7 +58,7 @@ Requirements: Flatpak, and `python3` 3.10 or later on the host, so that the sens
 Everything runs on your computer. Mr-Aurevo-X runs no server for Dashboard and collects nothing.
 
 - Update check (**off by default**, a box in the sidebar and in About): one HTTPS request to `api.github.com` at startup. GitHub sees your IP address and the app name.
-- Connections tab: optional reverse DNS lookups of remote IPs through your system's resolver (on by default, can be turned off on that tab).
+- Connections tab: optional reverse DNS lookups of remote IPs through your system's resolver (**off by default**, a box on that tab). When on, it sends the IP addresses of your connections to your DNS server.
 - Local files: `~/.var/app/io.github.mraurevox.Dashboard/data/dashboard/` (language, update check, blocklist, window settings). `flatpak uninstall --delete-data io.github.mraurevox.Dashboard` erases everything.
 
 Full details: [PRIVACY.md](PRIVACY.md).
@@ -78,6 +78,8 @@ The manifest is `io.github.mraurevox.Dashboard.yml` (GNOME runtime 51).
 Run from the source tree, without packaging: `./Lancer.sh`. It uses the host Python if WebKitGTK 6 is installed (`webkitgtk-6.0` on Arch / CachyOS, `gir1.2-webkit-6.0` on Debian / Mint), otherwise the `org.gnome.Platform//51` Flatpak runtime.
 
 Country and operator data in a source checkout: `python3 tools/fetch_geo.py` downloads the DB-IP Lite files pinned in the manifest (same URL and SHA-256) into `data/geo`. Without them, the Connections tab shows no country.
+
+DB-IP publishes one edition a month and removes the old ones, so the pinned month stops downloading after a while and the build fails with a 404. `python3 tools/fetch_geo.py --update` pins the current month (or `--update YYYY-MM`): it downloads both files, checks them, and rewrites the month and SHA-256 in the manifest and the month in `THIRD_PARTY_NOTICES.md`. Review the diff before you build.
 
 Tests:
 

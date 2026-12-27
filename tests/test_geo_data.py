@@ -6,13 +6,19 @@
 from __future__ import annotations
 
 import ast
+import contextlib
 import gzip
 import hashlib
+import io
 import os
+import re
 import socket
 import sys
+import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
+from unittest import mock
 
 from dashboard import mmdb
 from dashboard.paths import geo_dir
@@ -57,6 +63,12 @@ class ManifestPinTests(unittest.TestCase):
         names = sorted(fetch_geo._URL_RE.match(u).group(1) for u, _ in sources)  # noqa: SLF001
         self.assertEqual(names, ["dbip-asn-lite", "dbip-country-lite"])
 
+    def test_notices_name_the_pinned_month(self) -> None:
+        manifest = (ROOT / "io.github.mraurevox.Dashboard.yml").read_text(encoding="utf-8")
+        months = set(re.findall(r"dbip-\w+-lite-(\d{4}-\d{2})", manifest))
+        self.assertEqual(len(months), 1)
+        self.assertIn(f"monthly edition {months.pop()}", (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8"))
+
     def test_no_geolite_left(self) -> None:
         self.assertFalse(list((ROOT / "data" / "geo").glob("GeoLite2-*")))
         for path in [*ROOT.glob("*.md"), *ROOT.glob("ui/**/*"), *ROOT.glob("src/**/*.py"), ROOT / "NOTICE",
@@ -81,6 +93,71 @@ class ManifestPinTests(unittest.TestCase):
             imported = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
             imported |= {(n.module or "").split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
             self.assertFalse(imported & {"urllib", "http", "requests", "ssl"}, mod)
+
+
+class UpdatePinTests(unittest.TestCase):
+    """tools/fetch_geo.py --update, on copies of the real files, no network."""
+
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.manifest = Path(tmp.name) / fetch_geo.MANIFEST.name
+        self.notices = Path(tmp.name) / fetch_geo.NOTICES.name
+        self.before = [p.read_text(encoding="utf-8") for p in (fetch_geo.MANIFEST, fetch_geo.NOTICES)]
+        for path, text in zip((self.manifest, self.notices), self.before):
+            path.write_text(text, encoding="utf-8")
+        for name, path in (("MANIFEST", self.manifest), ("NOTICES", self.notices)):
+            patch = mock.patch.object(fetch_geo, name, path)
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def run_update(self, files: dict[str, bytes], month: str = "2031-02") -> tuple[int, str]:
+        def urlopen(req, timeout):
+            name = req.full_url.removeprefix("https://download.db-ip.com/free/")
+            if name not in files:
+                raise urllib.error.HTTPError(req.full_url, 404, "Not Found", None, None)
+            return io.BytesIO(files[name])
+
+        err = io.StringIO()
+        with mock.patch.object(fetch_geo.urllib.request, "urlopen", urlopen), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            return fetch_geo.main(["--update", month]), err.getvalue()
+
+    def after(self) -> list[str]:
+        return [p.read_text(encoding="utf-8") for p in (self.manifest, self.notices)]
+
+    @staticmethod
+    def fake(kind: bytes) -> bytes:
+        return gzip.compress(b"\xab\xcd\xefMaxMind.com" + kind)
+
+    def test_month_and_sha256_are_rewritten_together(self) -> None:
+        files = {"dbip-country-lite-2031-02.mmdb.gz": self.fake(b"DBIP-Country-Lite"),
+                 "dbip-asn-lite-2031-02.mmdb.gz": self.fake(b"DBIP-ASN-Lite")}
+        self.assertEqual(self.run_update(files), (0, ""))
+        manifest, notices = self.after()
+        self.assertEqual(dict(fetch_geo.pinned_sources(manifest)),
+                         {f"https://download.db-ip.com/free/{n}": hashlib.sha256(d).hexdigest() for n, d in files.items()})
+        self.assertEqual(set(re.findall(r"dbip-\w+-lite-(\d{4}-\d{2})", manifest)), {"2031-02"})
+        self.assertIn("monthly edition 2031-02", notices)
+        changed = [a for a, b in zip(self.before[0].splitlines(), manifest.splitlines(), strict=True) if a != b]
+        self.assertEqual(len(changed), 6, "2 gunzip lines, 2 URLs, 2 sha256")
+
+    def test_nothing_is_written_when_a_file_is_missing_or_wrong(self) -> None:
+        good = self.fake(b"DBIP-Country-Lite")
+        code, err = self.run_update({"dbip-country-lite-2031-02.mmdb.gz": good})
+        self.assertEqual(code, 1)
+        self.assertIn("HTTP 404", err)
+        self.assertIn("--update", err)
+        self.assertEqual(self.after(), self.before)
+        code, err = self.run_update({"dbip-country-lite-2031-02.mmdb.gz": good, "dbip-asn-lite-2031-02.mmdb.gz": good})
+        self.assertEqual(code, 1)
+        self.assertIn("DBIP-ASN-Lite", err)
+        self.assertEqual(self.after(), self.before)
+
+    def test_month_argument_is_checked(self) -> None:
+        for bad in ("2031-13", "2031", "../x"):
+            with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+                fetch_geo.main(["--update", bad])
 
 
 if __name__ == "__main__":
