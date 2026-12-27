@@ -9,6 +9,7 @@
 - Window: resize edges, maximised state and centred dialogs, as on Windows.
 - Wording: "Plage de travail" (FR), "Legal notice" and "Notices" (EN); unused texts removed.
 - Crypto tips: same window as the Windows app (asset, network and address).
+- English mode: texts from the engine (GPU engines and limits, network adapters, sensors, cache sizes, error messages) and the file dialogs are now in English too.
 
 ## 0.8.2 (2026-12-13)
 

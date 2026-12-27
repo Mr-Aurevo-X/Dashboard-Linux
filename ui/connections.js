@@ -6,7 +6,7 @@
 (function () {
   "use strict";
 
-  const { $, api, fmtBytes, colorAt, toast, isPrivate, priv, t } = window.Dash;
+  const { $, api, fmtBytes, colorAt, toast, isPrivate, priv, t, engineText } = window.Dash;
 
   const POLL_MS = 2000;
   const TOP_N = 6;
@@ -46,20 +46,22 @@
     return fallback || iso;
   }
 
+  const programName = (name) => (name === CLOSED_PROGRAM ? t("closedProg") : name);
+
   function hashColor(name) {
     let h = 0;
     for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
     return colorAt((h % 1000) / 1500);
   }
 
-  /** `{ip}` in text is replaced by the (maskable) IP. */
+  /** `text` is a function, so an alert follows the language. `{ip}` in it is replaced by the (maskable) IP. */
   function pushAlert(level, text, ip = "") {
     alerts.unshift({ level, text, ip, time: new Date().toLocaleTimeString(window.DashI18n ? window.DashI18n.locale() : "fr-FR") });
     if (alerts.length > MAX_ALERTS) alerts.pop();
-    if (level === "crit") toast(text.replace("{ip}", priv(ip)), "remove");
+    if (level === "crit") toast(text().replace("{ip}", priv(ip)), "remove");
   }
 
-  const alertHtml = (a) => esc(a.text).replace("{ip}", `<span class="sensitive">${esc(a.ip)}</span>`);
+  const alertHtml = ({ text, ip }) => esc(text()).replace("{ip}", `<span class="sensitive">${esc(ip)}</span>`);
 
   function evaluateAlerts(res) {
     polls++;
@@ -70,12 +72,13 @@
       if (p.name === CLOSED_PROGRAM) continue;
       if (!knownPrograms.has(p.name)) {
         knownPrograms.add(p.name);
-        if (!warm) pushAlert("info", t("newProg", { name: p.name }));
+        if (!warm) pushAlert("info", () => t("newProg", { name: p.name }));
       }
       const total = p.rx_bps + p.tx_bps;
       if (threshold > 0 && total >= threshold && now - (lastRateAlert.get(p.name) || 0) > RATE_COOLDOWN_MS) {
         lastRateAlert.set(p.name, now);
-        pushAlert("warn", t("overRate", { name: p.name, n: $("cxThreshold").value, rx: rate(p.rx_bps), tx: rate(p.tx_bps) }));
+        const n = $("cxThreshold").value;
+        pushAlert("warn", () => t("overRate", { name: p.name, n, rx: rate(p.rx_bps), tx: rate(p.tx_bps) }));
       }
     }
     for (const c of res.connections) {
@@ -83,7 +86,7 @@
       const key = `${c.program}|${c.remote}`;
       if (flaggedSeen.has(key)) continue;
       flaggedSeen.add(key);
-      pushAlert("crit", t("blackHit", { name: c.program, ip: "{ip}", asn: c.asn ? ` · ${c.asn}` : "" }), c.remote);
+      pushAlert("crit", () => t("blackHit", { name: programName(c.program), ip: "{ip}", asn: c.asn ? ` · ${engineText(c.asn)}` : "" }), c.remote);
     }
   }
 
@@ -106,7 +109,7 @@
   function rowMatches(c, q) {
     if (proto !== "all" && c.proto !== proto) return false;
     if (!q) return true;
-    return [c.program, c.remote, c.host, c.asn, c.service, c.country, countryName(c.country, c.country_name), String(c.rport)]
+    return [programName(c.program), c.remote, c.host, engineText(c.asn), c.service, c.country, countryName(c.country, c.country_name), String(c.rport)]
       .some((v) => String(v || "").toLowerCase().includes(q));
   }
 
@@ -141,11 +144,11 @@
     const res = await api().close_connection(Number(btn.dataset.lport), btn.dataset.remote, Number(btn.dataset.rport));
     if (res && res.ok) {
       toast(t("cutDone", { remote: priv(btn.dataset.remote), port: btn.dataset.rport }), "remove");
-      pushAlert("info", t("cutManual", { ip: "{ip}", port: btn.dataset.rport }), btn.dataset.remote);
+      pushAlert("info", () => t("cutManual", { ip: "{ip}", port: btn.dataset.rport }), btn.dataset.remote);
       renderAlerts();
       refresh();
     } else {
-      toast(t("cutFail", { err: res?.error || t("err") }), "remove");
+      toast(t("cutFail", { err: engineText(res?.error) || t("err") }), "remove");
       btn.disabled = false;
     }
   }
@@ -159,11 +162,11 @@
       .map(
         (c) =>
           `<tr class="${c.flagged ? "is-flagged" : ""}${c.rx_bps + c.tx_bps > 16384 ? " is-active" : ""}">` +
-          `<td><span class="prog-dot" style="--c:${hashColor(c.program)}"></span>${esc(c.program === CLOSED_PROGRAM ? t("closedProg") : c.program)}<small>${esc(c.pid)}</small></td>` +
+          `<td><span class="prog-dot" style="--c:${hashColor(c.program)}"></span>${esc(programName(c.program))}<small>${esc(c.pid)}</small></td>` +
           `<td><span class="proto ${esc(c.proto)}">${esc(String(c.proto).toUpperCase())}</span></td>` +
           `<td class="mono"><span class="sensitive">${esc(c.remote)}</span><small>:${esc(c.rport)}</small></td>` +
-          `<td class="ellip" title="${esc(isPrivate() ? c.asn : [c.host, c.asn].filter(Boolean).join("\n"))}">` +
-          `${c.host && !isPrivate() ? `<span class="sensitive">${esc(c.host)}</span>` : esc(c.asn || "—")}</td>` +
+          `<td class="ellip" title="${esc(isPrivate() ? engineText(c.asn) : [c.host, engineText(c.asn)].filter(Boolean).join("\n"))}">` +
+          `${c.host && !isPrivate() ? `<span class="sensitive">${esc(c.host)}</span>` : esc(engineText(c.asn) || "—")}</td>` +
           `<td>${c.country ? `<span class="cc" title="${esc(countryName(c.country, c.country_name))}">${esc(c.country)}</span>` : "—"}</td>` +
           `<td>${esc(c.service || "—")}</td>` +
           `<td><span class="state s-${esc((c.state || "").toLowerCase())}">${esc(c.state || "—")}</span></td>` +
@@ -208,7 +211,7 @@
       $("cxTopPrograms"),
       res.programs,
       (p) => p.rx_bps + p.tx_bps + p.conns,
-      (p) => `<b>${esc(p.name === CLOSED_PROGRAM ? t("closedProg") : p.name)}</b> <small class="muted">×${esc(p.conns)}</small>`,
+      (p) => `<b>${esc(programName(p.name))}</b> <small class="muted">×${esc(p.conns)}</small>`,
       (p) => `↓ ${rate(p.rx_bps)} · ↑ ${rate(p.tx_bps)}`
     );
     topList(
@@ -300,7 +303,7 @@
       toast(res.count ? t("blCount", { n: res.count }) : t("blEmpty"), "add");
       refresh();
     } else if (res && res.error) {
-      toast(t("blErr", { err: res.error }), "remove");
+      toast(t("blErr", { err: engineText(res.error) }), "remove");
     }
   }
 

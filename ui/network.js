@@ -6,7 +6,7 @@
 (function () {
   "use strict";
 
-  const { $, api, fmtBytes, fmtBits, gaugeMarkup, setSegments, setReadout, toast, t, numFixed } = window.Dash;
+  const { $, api, fmtBytes, fmtBits, gaugeMarkup, setSegments, setReadout, toast, t, engineText, numFixed } = window.Dash;
 
   const POLL_MS = 1000;
   const HISTORY = 60;
@@ -94,8 +94,9 @@
     el.querySelector(".net-icon").dataset.type = type;
     el.querySelector(".drive-name strong").textContent = a.name;
     const sub = el.querySelector(".drive-name span");
-    sub.textContent = `${typeLabel(a.type)} · ${a.description}`;
-    sub.title = a.description;
+    const description = engineText(a.description);
+    sub.textContent = `${typeLabel(a.type)} · ${description}`;
+    sub.title = description;
     const state = el.querySelector(".net-state");
     state.textContent = a.connected ? t("netUp") : t("netDown");
     state.classList.toggle("on", a.connected);

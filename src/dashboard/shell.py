@@ -47,6 +47,17 @@ _RESTART_DELAY_MS = 1000
 _BLACKLIST_MAX_BYTES = 16 * 1024 * 1024
 _DIAGNOSTIC_MAX_BYTES = 8 * 1024 * 1024
 _FAST_CRASH_S = 5.0
+# The file dialogs are drawn by GTK, not by the page: they follow the saved language.
+_DIALOG_TEXT = {
+    "fr": {
+        "import": "Importer une liste d'IP", "ip_lists": "Listes d'IP (*.txt, *.list, *.csv)", "all_files": "Tous les fichiers",
+        "export": "Exporter un diagnostic", "json": "Diagnostic JSON (*.json)",
+    },
+    "en": {
+        "import": "Import an IP list", "ip_lists": "IP lists (*.txt, *.list, *.csv)", "all_files": "All files",
+        "export": "Export a diagnostic", "json": "JSON diagnostic (*.json)",
+    },
+}
 _MAX_FAST_CRASHES = 3
 
 # Defined before the page scripts run, so app.js boots immediately like under pywebview.
@@ -465,11 +476,12 @@ class DashboardWindow(Gtk.ApplicationWindow):
         return {"ok": False, "error": "position de fenêtre indisponible"}
 
     def _local_import_blacklist(self, req_id: int) -> dict | None:
-        dialog = Gtk.FileDialog(title="Importer une liste d'IP", modal=True)
-        lists = Gtk.FileFilter(name="Listes d'IP (*.txt, *.list, *.csv)")
+        text = _DIALOG_TEXT[prefs.language()]
+        dialog = Gtk.FileDialog(title=text["import"], modal=True)
+        lists = Gtk.FileFilter(name=text["ip_lists"])
         for pattern in ("*.txt", "*.list", "*.csv"):
             lists.add_pattern(pattern)
-        every = Gtk.FileFilter(name="Tous les fichiers")
+        every = Gtk.FileFilter(name=text["all_files"])
         every.add_pattern("*")
         filters = Gio.ListStore.new(Gtk.FileFilter)
         filters.append(lists)
@@ -504,8 +516,9 @@ class DashboardWindow(Gtk.ApplicationWindow):
 
 
     def _local_export_diagnostic(self, req_id: int) -> dict | None:
-        dialog = Gtk.FileDialog(title="Exporter un diagnostic", modal=True, initial_name=diagnostic.default_name())
-        reports = Gtk.FileFilter(name="Diagnostic JSON (*.json)")
+        text = _DIALOG_TEXT[prefs.language()]
+        dialog = Gtk.FileDialog(title=text["export"], modal=True, initial_name=diagnostic.default_name())
+        reports = Gtk.FileFilter(name=text["json"])
         reports.add_pattern("*.json")
         filters = Gio.ListStore.new(Gtk.FileFilter)
         filters.append(reports)

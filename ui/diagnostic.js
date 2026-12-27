@@ -21,7 +21,7 @@
       if (res && res.ok) {
         D.toast(D.t("diagDone", { sensors: res.sensors, gpus: res.gpus, fans: res.fans }), "add");
       } else if (!res || !res.cancelled) {
-        D.toast(D.t("diagFail", { error: (res && res.error) || "?" }), "remove");
+        D.toast(D.t("diagFail", { error: D.engineText(res && res.error) || "?" }), "remove");
       }
     } catch (err) {
       D.toast(D.t("diagFail", { error: String(err) }), "remove");

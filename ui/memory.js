@@ -67,7 +67,7 @@
       return (
         '<article class="dimm">' +
         `<div class="dimm-chip" aria-hidden="true">${"<i></i>".repeat(8)}</div>` +
-        `<div class="dimm-head"><strong>${esc(D.t("gb", { n: Math.round(m.size_mb / 1024) }))}</strong><span>${esc(m.type)} ${esc(m.form)}</span></div>` +
+        `<div class="dimm-head"><strong>${esc(D.t("gb", { n: Math.round(m.size_mb / 1024) }))}</strong><span>${esc(m.type)} ${esc(D.engineText(m.form))}</span></div>` +
         `<p class="dimm-slot">${esc(title)}</p>` +
         '<dl class="spec-list compact">' +
         `<div><dt>${esc(D.t("speed"))}</dt><dd>${speed ? `${esc(speed)} MT/s` : "—"}${m.rated ? ` <em class="warn">/ ${esc(m.rated)}</em>` : ""}</dd></div>` +

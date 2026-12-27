@@ -36,9 +36,7 @@
     }
   }
 
-  /** The engine names network cards in French only. */
-  const local = (name) => String(name ?? "").replace("Carte réseau", D.t("netCard"));
-  const label = (f) => names[f.id] || local(f.name);
+  const label = (f) => names[f.id] || D.engineText(f.name);
 
   /** Gauge scale: highest of session peak, LHM max and the duty-cycle extrapolation, rounded up to 500 rpm. */
   function track(f) {
@@ -74,7 +72,7 @@
         '<header class="fan-head">' +
         `<span class="fan-name" title="${esc(D.t("fanRenameTitle"))}">${esc(label(f))}</span>` +
         `<button type="button" class="fan-rename" title="${esc(D.t("fanRename"))}" aria-label="${esc(D.t("fanRename"))} ${esc(label(f))}">✎</button>` +
-        `<em class="fan-src">${esc(groupName(f.group) || local(f.hw))}</em></header>` +
+        `<em class="fan-src">${esc(groupName(f.group) || D.engineText(f.hw))}</em></header>` +
         `<div class="gauge gauge-lg">${D.gaugeMarkup()}</div>` +
         `<div class="fan-pwm"><span data-i18n="fanDuty">${esc(D.t("fanDuty"))}</span><div class="top-bar"><i></i></div><b>—</b></div>` +
         `<dl class="fan-stats"><div><dt data-i18n="fanPeak">${esc(D.t("fanPeak"))}</dt><dd data-k="peak">—</dd></div><div><dt data-i18n="fanScale">${esc(D.t("fanScale"))}</dt><dd data-k="scale">—</dd></div></dl>` +
@@ -133,7 +131,7 @@
       { history: HISTORY, max: top },
     );
     $("fanTempLegend").innerHTML = temps
-      .map((t, i) => `<i style="--c:${PALETTE[i % PALETTE.length]}"></i>${esc(local(t.name))}`)
+      .map((t, i) => `<i style="--c:${PALETTE[i % PALETTE.length]}"></i>${esc(D.engineText(t.name))}`)
       .join(" ");
   }
 
@@ -163,7 +161,7 @@
               : "";
             return (
               `<div class="sensor-row${t.unreliable ? " is-unreliable" : ""}"${t.unreliable ? ` title="${esc(unreliableHint())}"` : ""}>` +
-              `<div class="top-row"><span class="top-label"><b>${esc(local(t.name))}</b>${flag}</span>` +
+              `<div class="top-row"><span class="top-label"><b>${esc(D.engineText(t.name))}</b>${flag}</span>` +
               `<span class="top-meta mono">${fmtTemp(t.value)}${t.max ? ` <small>max ${fmtTemp(t.max)}</small>` : ""}</span></div>` +
               `<div class="top-bar"><i style="width:${(f * 100).toFixed(1)}%;--c:${t.unreliable ? "#5a5f6b" : heatAt(t.value)}"></i></div></div>`
             );
@@ -196,7 +194,7 @@
 
   function hintText(s, admin) {
     if (!s || s.status === "loading" || s.status === "idle") return D.t("sensorsInit");
-    if (s.status === "unavailable") return D.t("sensorsDown", { err: s.error || D.t("sensorsUnknown") });
+    if (s.status === "unavailable") return D.t("sensorsDown", { err: D.engineText(s.error) || D.t("sensorsUnknown") });
     if (!admin) return D.t("fanAdmin");
     return "";
   }

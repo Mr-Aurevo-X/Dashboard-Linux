@@ -80,7 +80,6 @@
       unit: "Unité",
       unitBytes: "Octets (Mo/s)",
       unitRate: "Mo/s",
-      netCard: "Carte réseau",
       unitBits: "Bits (Mb/s)",
       cxAlerts: "Alertes récentes",
       cxAlertsAria: "Alertes",
@@ -492,7 +491,6 @@
       unit: "Unit",
       unitBytes: "Bytes (MB/s)",
       unitRate: "MB/s",
-      netCard: "Network card",
       unitBits: "Bits (Mb/s)",
       cxAlerts: "Recent alerts",
       cxAlertsAria: "Alerts",
@@ -833,6 +831,59 @@
     },
   };
 
+  /** The Python engine answers in French. English for each of its texts that is shown (tests/test_engine_text.py checks none is missing). */
+  const ENGINE_EN = new Map(Object.entries({
+    // gpu.py
+    "Au repos": "Idle",
+    "Limite de puissance": "Power limit",
+    "Ralentissement matériel": "Hardware slowdown",
+    "Limite thermique (logiciel)": "Thermal limit (software)",
+    "Limite thermique (matériel)": "Thermal limit (hardware)",
+    "Frein d'alimentation": "Power brake",
+    "Fréquences applicatives": "Application clocks",
+    "Horloge d'affichage": "Display clock",
+    "Copie": "Copy",
+    "Décodage vidéo": "Video decode",
+    "Encodage vidéo": "Video encode",
+    "Calcul": "Compute",
+    "Traitement vidéo": "Video processing",
+    // net.py, connmon.py
+    "Adaptateur réseau": "Network adapter",
+    "Virtuel": "Virtual",
+    "Virtuel (pont)": "Virtual (bridge)",
+    "Virtuel (tunnel / VPN)": "Virtual (tunnel / VPN)",
+    "Virtuel (agrégat)": "Virtual (bond)",
+    "Virtuel (conteneur / VM)": "Virtual (container / VM)",
+    "Réseau local": "Local network",
+    // sysinfo.py
+    "Processeur": "Processor",
+    "Virtualisation": "Virtualization",
+    "Soudée": "Soldered",
+    // error messages
+    "aucun capteur hwmon (lance « sudo sensors-detect » puis charge les modules proposés)":
+      "no hwmon sensor (run “sudo sensors-detect”, then load the modules it suggests)",
+    "Processus déjà terminé.": "The process has already ended.",
+    "Le PID a changé de programme, action annulée.": "The PID now belongs to another program, action cancelled.",
+    "Accès refusé : processus d'un autre utilisateur ou de root.": "Access denied: the process belongs to another user or to root.",
+    "Couper une connexion demande les droits root (ss -K) : non pris en charge.": "Closing a connection needs root rights (ss -K): not supported.",
+    "fichier trop volumineux (16 Mo max)": "file too large (16 MB max)",
+    "rapport trop volumineux": "report too large",
+    "rapport indisponible": "report unavailable",
+    "délai dépassé": "timed out",
+    "agent redémarré": "agent restarted",
+    "agent en cours de redémarrage": "agent restarting",
+  }));
+  /** Texts with a variable part. */
+  const ENGINE_EN_RULES = [
+    [/^Carte réseau(?= #| \(|$)/, "Network card"],
+    [/^Zone thermique ACPI(?= #| \(|$)/, "ACPI thermal zone"],
+    [/^((?:\d+ × )?\d+) Ko$/, "$1 KB"],
+    [/^((?:\d+ × )?\d+) Mo$/, "$1 MB"],
+    [/^(.+) est protégé \(processus système ou Dashboard\)\.$/, "$1 is protected (system process or Dashboard)."],
+    [/^méthode inconnue : /, "unknown method: "],
+    [/^réponse invalide : /, "invalid reply: "],
+  ];
+
   let lang = "fr";
 
   function pack() {
@@ -857,6 +908,14 @@
       }
     }
     return text;
+  }
+
+  /** Engine text in the UI language: French as received, unknown text (names, system errors) unchanged. */
+  function engineText(text) {
+    if (getLang() !== "en" || typeof text !== "string") return text;
+    if (ENGINE_EN.has(text)) return ENGINE_EN.get(text);
+    const rule = ENGINE_EN_RULES.find(([re]) => re.test(text));
+    return rule ? text.replace(rule[0], rule[1]) : text;
   }
 
   function applyDom(root) {
@@ -891,5 +950,5 @@
     document.dispatchEvent(new CustomEvent("dash:lang", { detail: lang }));
   }
 
-  window.DashI18n = { t, getLang, locale, setLang, applyDom, DICT };
+  window.DashI18n = { t, engineText, getLang, locale, setLang, applyDom, DICT };
 })();

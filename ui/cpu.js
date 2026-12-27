@@ -37,7 +37,7 @@
   function setInfo(res) {
     info = res;
     const c = res.cpu;
-    $("cpuName").textContent = c.name;
+    $("cpuName").textContent = D.engineText(c.name);
     const cores = c.hybrid
       ? D.t("coresHybrid", { n: c.cores, p: c.p_cores, e: c.e_cores })
       : D.t("coresWord", { n: c.cores });
@@ -52,9 +52,9 @@
       [D.t("specBus"), c.bus_mhz ? `${c.bus_mhz} MHz` : ""],
       [D.t("specNuma"), `${c.packages} / ${c.numa}`],
     ]);
-    D.specList($("cpuCaches"), c.caches.map((k) => [k.name, k.label]));
+    D.specList($("cpuCaches"), c.caches.map((k) => [k.name, D.engineText(k.label)]));
     $("cpuFeatures").innerHTML = c.features
-      .map((f) => `<span class="feat${f.on ? " on" : ""}" title="${f.on ? D.t("featOn") : D.t("featOff")}">${esc(f.name)}</span>`)
+      .map((f) => `<span class="feat${f.on ? " on" : ""}" title="${f.on ? D.t("featOn") : D.t("featOff")}">${esc(D.engineText(f.name))}</span>`)
       .join("");
     const b = res.board || {};
     const bios = res.bios || {};
@@ -166,7 +166,7 @@
       lastProcs = lastProcs.filter((p) => p.pid !== pid);
       renderProcs(lastProcs);
     } else {
-      D.toast(D.t("killFail", { err: res?.error || D.t("err") }), "remove");
+      D.toast(D.t("killFail", { err: D.engineText(res?.error) || D.t("err") }), "remove");
       btn.disabled = false;
     }
   }

@@ -215,7 +215,7 @@
           .map((e) => {
             const f = Math.min(1, e.usage / 100);
             return (
-              `<div class="engine"><div class="top-row"><span class="top-label"><b>${esc(e.label)}</b></span>` +
+              `<div class="engine"><div class="top-row"><span class="top-label"><b>${esc(D.engineText(e.label))}</b></span>` +
               `<span class="top-meta mono">${fmtPct(e.usage, 1)}</span></div>` +
               `<div class="top-bar"><i style="width:${(f * 100).toFixed(1)}%;--c:${colorAt(f)}"></i></div></div>`
             );
@@ -228,7 +228,7 @@
     const known = list.length > 0;
     const active = list.filter((r) => r.on && r.id !== "idle");
     $("gpuThrottle").innerHTML = list
-      .map((r) => `<span class="feat${r.on ? (r.id === "idle" ? " on" : " is-warn") : ""}">${esc(r.label)}</span>`)
+      .map((r) => `<span class="feat${r.on ? (r.id === "idle" ? " on" : " is-warn") : ""}">${esc(D.engineText(r.label))}</span>`)
       .join("");
     const thermal = active.some((r) => r.id.includes("thermal") || r.id === "hw_slowdown" || r.id === "power_brake");
     $("gpuThrottleNote").textContent = !known

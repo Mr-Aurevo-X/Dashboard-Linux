@@ -32,6 +32,10 @@
     return i18n() ? i18n().t(key, vars) : key;
   }
 
+  function engineText(text) {
+    return i18n() ? i18n().engineText(text) : text;
+  }
+
   function sep() {
     return i18n() && i18n().getLang() === "en" ? "." : ",";
   }
@@ -272,7 +276,7 @@
   }
 
   window.Dash = {
-    $, api, esc, t, numFixed, fmtBytes, fmtBits, fmtNum, fmtPct, fmtMHz, fmtDuration, fmtTemp, fmtVolt, colorAt, heatAt, cssVar, safeColor,
+    $, api, esc, t, engineText, numFixed, fmtBytes, fmtBits, fmtNum, fmtPct, fmtMHz, fmtDuration, fmtTemp, fmtVolt, colorAt, heatAt, cssVar, safeColor,
     gaugeMarkup, setSegments, setReadout, drawChart, kpiTiles, specList, toast, isPrivate, priv, bootPrivacy,
   };
 })();
