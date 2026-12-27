@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Dev launch from the source tree: host Python if WebKitGTK 6 is installed, else the GNOME Flatpak runtime.
 set -eu
 cd "$(dirname "$0")"

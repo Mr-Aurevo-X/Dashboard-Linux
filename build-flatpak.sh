@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Build and install the Flatpak for the current user. Optional: ./build-flatpak.sh bundle -> Dashboard.flatpak
 set -eu
 cd "$(dirname "$0")"
