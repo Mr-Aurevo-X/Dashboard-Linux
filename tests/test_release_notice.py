@@ -25,7 +25,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertFalse(release_notice.is_remote_newer("v0.7.0", "0.8.0"))
 
     def test_shipped_version(self) -> None:
-        self.assertEqual(read_version(), "0.8.3")
+        self.assertEqual(read_version(), "0.8.4")
 
     def test_version_is_consistent(self) -> None:
         import re

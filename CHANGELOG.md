@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.8.3 (2026-12-21)
+## 0.8.4 (2026-12-27)
+
+0.8.3 was never published: its changes are listed here.
 
 - **Export a diagnostic** (bottom bar): saves a `.json` report of what the app sees on this PC (DMI model, hwmon chips and their raw files, DRM cards, NVML return codes, the sensors and GPUs shown), to send when a value is missing or wrong. No serial number, UUID, `unique_id`, user name, home path or host name: these are left out or replaced by `<redacted>`. You choose where to save; the folder opens afterwards.
 - GPU: shared memory (GTT on amdgpu) gets its own tile and spec row.
@@ -11,6 +13,8 @@
 - Crypto tips: same window as the Windows app (asset, network and address).
 - English mode: texts from the engine (GPU engines and limits, network adapters, sensors, cache sizes, error messages) and the file dialogs are now in English too.
 - The processor, memory and graphics card names stay in place when you switch language or open About.
+- Update check: keeps working after the repository moves from `Mr-Aurevo-X` to `MrAurevo`. Only links to this app's own releases under these two owners are accepted.
+- The title bar shows the app name and its version. The author is displayed as Mr-Aurevo.
 
 ## 0.8.2 (2026-12-13)
 

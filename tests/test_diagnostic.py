@@ -49,7 +49,7 @@ class DiagnosticTests(unittest.TestCase):
 
     def _build(self, **extra) -> dict:
         args = dict(
-            version="0.8.3", hw_status={"status": "ready", "error": "", "hint": ""},
+            version="0.8.4", hw_status={"status": "ready", "error": "", "hint": ""},
             sensors=[{"id": "/k10temp/temp1", "name": "Tctl", "value": 48.25}],
             nvml={"loaded": False, "init": False, "count": 0}, published_gpus=[{"name": "AMD Radeon"}],
             fans=[{"name": "Fan #1", "rpm": 2900.0}], battery={"state": "ac", "health": 91, "percent": 80},
